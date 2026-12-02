@@ -1,5 +1,5 @@
-using BlazorAuto.Client.Pages;
-using BlazorAuto.Components;
+using Demo.BlazorAuto.Client.Pages;
+using Demo.BlazorAuto.Components;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -30,6 +30,6 @@ app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode()
     .AddInteractiveWebAssemblyRenderMode()
-    .AddAdditionalAssemblies(typeof(BlazorAuto.Client._Imports).Assembly);
+    .AddAdditionalAssemblies(typeof(Demo.BlazorAuto.Client._Imports).Assembly);
 
 app.Run();

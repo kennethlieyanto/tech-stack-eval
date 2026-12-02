@@ -1,6 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace Avalonia.ViewModels;
+namespace Demo.Avalonia.ViewModels;
 
 public partial class MainViewModel : ViewModelBase
 {

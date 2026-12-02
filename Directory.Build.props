@@ -1,0 +1,7 @@
+<Project>
+  <PropertyGroup>
+    <!-- Put every project under the shared Demo root namespace. -->
+    <RootNamespace Condition="$(MSBuildProjectName.StartsWith('Demo.'))">$(MSBuildProjectName)</RootNamespace>
+    <RootNamespace Condition="!$(MSBuildProjectName.StartsWith('Demo.'))">Demo.$(MSBuildProjectName)</RootNamespace>
+  </PropertyGroup>
+</Project>

@@ -1,10 +1,10 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
-using Avalonia.ViewModels;
-using Avalonia.Views;
+using Demo.Avalonia.ViewModels;
+using Demo.Avalonia.Views;
 
-namespace Avalonia;
+namespace Demo.Avalonia;
 
 public partial class App : Application
 {

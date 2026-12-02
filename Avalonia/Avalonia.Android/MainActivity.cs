@@ -3,7 +3,7 @@ using Android.Content.PM;
 using Avalonia;
 using Avalonia.Android;
 
-namespace Avalonia.Android;
+namespace Demo.Avalonia.Android;
 
 [Activity(
     Label = "Avalonia.Android",

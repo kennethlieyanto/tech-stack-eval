@@ -1,6 +1,6 @@
 using UIKit;
 
-namespace Avalonia.iOS;
+namespace Demo.Avalonia.iOS;
 
 public class Application
 {

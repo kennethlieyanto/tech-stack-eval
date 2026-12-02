@@ -2,7 +2,7 @@
 using Avalonia;
 using Avalonia.Controls;
 
-namespace Avalonia.Views;
+namespace Demo.Avalonia.Views;
 
 public partial class MainView : UserControl
 {

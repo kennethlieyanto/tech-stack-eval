@@ -1,4 +1,4 @@
-using BlazorServer.Components;
+using Demo.BlazorServer.Components;
 
 var builder = WebApplication.CreateBuilder(args);
 

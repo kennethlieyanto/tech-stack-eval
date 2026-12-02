@@ -1,7 +1,7 @@
 ﻿using System;
 using Avalonia;
 
-namespace Avalonia.Desktop;
+namespace Demo.Avalonia.Desktop;
 
 sealed class Program
 {

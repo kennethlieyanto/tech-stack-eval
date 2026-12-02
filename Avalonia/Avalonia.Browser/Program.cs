@@ -2,7 +2,7 @@
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Browser;
-using Avalonia;
+using Demo.Avalonia;
 
 internal sealed partial class Program
 {
