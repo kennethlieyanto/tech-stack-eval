@@ -1,0 +1,19 @@
+<Solution>
+  <Folder Name="/Backend/">
+    <Project Path="Demo.Api/Demo.Api.csproj" />
+    <Project Path="Demo.Data/Demo.Data.csproj" />
+  </Folder>
+  <Folder Name="/Blazor/">
+    <Project Path="BlazorServer/BlazorServer.csproj" />
+    <Project Path="BlazorWasmPWA/BlazorWasmPWA.csproj" />
+    <Project Path="BlazorAuto/BlazorAuto/BlazorAuto.csproj" />
+    <Project Path="BlazorAuto/BlazorAuto.Client/BlazorAuto.Client.csproj" />
+  </Folder>
+  <Folder Name="/Avalonia/">
+    <Project Path="Avalonia/Avalonia/Avalonia.csproj" />
+    <Project Path="Avalonia/Avalonia.Desktop/Avalonia.Desktop.csproj" />
+    <Project Path="Avalonia/Avalonia.Browser/Avalonia.Browser.csproj" />
+    <!-- Avalonia.Android and Avalonia.iOS stay in Avalonia.slnx: they require
+         Android/iOS workloads that are not available on every dev machine. -->
+  </Folder>
+</Solution>

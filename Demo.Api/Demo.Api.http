@@ -1,6 +1,118 @@
 @Demo.Api_HostAddress = http://localhost:5231
 
-GET {{Demo.Api_HostAddress}}/weatherforecast/
+GET {{Demo.Api_HostAddress}}/
 Accept: application/json
 
 ###
+# Restaurants
+
+GET {{Demo.Api_HostAddress}}/api/restaurants
+Accept: application/json
+
+###
+GET {{Demo.Api_HostAddress}}/api/restaurants/1
+Accept: application/json
+
+###
+POST {{Demo.Api_HostAddress}}/api/restaurants
+Content-Type: application/json
+
+{
+  "name": "Taco Corner",
+  "description": "Street tacos and fresh salsa.",
+  "cuisine": "Mexican",
+  "address": "22 Lime Avenue",
+  "phone": "+1 555 0199",
+  "imageUrl": "https://picsum.photos/seed/tacos/640/420",
+  "rating": 4.4,
+  "isOpen": true
+}
+
+###
+PUT {{Demo.Api_HostAddress}}/api/restaurants/1
+Content-Type: application/json
+
+{
+  "name": "Trattoria Nonna",
+  "description": "Family-run Italian kitchen with wood-fired pizza and fresh pasta.",
+  "cuisine": "Italian",
+  "address": "18 Olive Street",
+  "phone": "+1 555 0101",
+  "imageUrl": "https://picsum.photos/seed/trattoria/640/420",
+  "rating": 4.8,
+  "isOpen": true
+}
+
+###
+# Menu
+
+GET {{Demo.Api_HostAddress}}/api/restaurants/1/menu
+Accept: application/json
+
+###
+POST {{Demo.Api_HostAddress}}/api/restaurants/1/menu
+Content-Type: application/json
+
+{
+  "name": "Garlic Bread",
+  "description": "Toasted ciabatta with garlic butter.",
+  "category": "Starters",
+  "price": 5.50,
+  "imageUrl": "https://picsum.photos/seed/garlic-bread/640/420",
+  "isAvailable": true
+}
+
+###
+PUT {{Demo.Api_HostAddress}}/api/menu-items/1
+Content-Type: application/json
+
+{
+  "name": "Margherita Pizza",
+  "description": "Tomato, mozzarella, basil.",
+  "category": "Mains",
+  "price": 13.00,
+  "imageUrl": "https://picsum.photos/seed/pizza-margherita/640/420",
+  "isAvailable": true
+}
+
+###
+DELETE {{Demo.Api_HostAddress}}/api/menu-items/6
+
+###
+# Orders
+
+GET {{Demo.Api_HostAddress}}/api/orders
+Accept: application/json
+
+###
+GET {{Demo.Api_HostAddress}}/api/orders?restaurantId=1&status=Preparing
+Accept: application/json
+
+###
+POST {{Demo.Api_HostAddress}}/api/orders
+Content-Type: application/json
+
+{
+  "restaurantId": 1,
+  "customerName": "Alex",
+  "tableNumber": 7,
+  "notes": "No onion.",
+  "items": [
+    { "menuItemId": 1, "quantity": 2 },
+    { "menuItemId": 5, "quantity": 2 }
+  ]
+}
+
+###
+PATCH {{Demo.Api_HostAddress}}/api/orders/1/status
+Content-Type: application/json
+
+{
+  "status": "Ready"
+}
+
+###
+DELETE {{Demo.Api_HostAddress}}/api/orders/1
+
+###
+DELETE {{Demo.Api_HostAddress}}/api/restaurants/3
