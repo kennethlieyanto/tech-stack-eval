@@ -69,7 +69,7 @@ COPY --from=build-api /out/api ./
 COPY --from=build-api /out/seeder /app/seeder
 ENV ASPNETCORE_URLS=http://+:8080
 EXPOSE 8080
-USER app
+USER 1654
 ENTRYPOINT ["dotnet", "Demo.Api.dll"]
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS blazor-server
@@ -77,7 +77,7 @@ WORKDIR /app
 COPY --from=build-blazor-server /out ./
 ENV ASPNETCORE_URLS=http://+:8080
 EXPOSE 8080
-USER app
+USER 1654
 ENTRYPOINT ["dotnet", "BlazorServer.dll"]
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS blazor-auto
@@ -85,7 +85,7 @@ WORKDIR /app
 COPY --from=build-blazor-auto /out ./
 ENV ASPNETCORE_URLS=http://+:8080
 EXPOSE 8080
-USER app
+USER 1654
 ENTRYPOINT ["dotnet", "BlazorAuto.dll"]
 
 FROM nginxinc/nginx-unprivileged:1.27-alpine AS blazor-wasm
