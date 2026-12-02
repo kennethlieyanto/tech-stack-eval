@@ -1,5 +1,6 @@
 using Demo.BlazorAuto.Client.Pages;
 using Demo.BlazorAuto.Components;
+using MudBlazor.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -7,6 +8,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents()
     .AddInteractiveWebAssemblyComponents();
+builder.Services.AddMudServices();
 
 var app = builder.Build();
 
