@@ -1,0 +1,89 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Demo.Avalonia.ViewModels"
+             x:Class="Demo.Avalonia.Views.CheckoutView"
+             x:DataType="vm:CheckoutViewModel"
+             x:CompileBindings="True">
+
+    <ScrollViewer VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel>
+
+            <Grid Margin="12,12,12,0" ColumnDefinitions="Auto,*">
+                <Button Classes="iconbtn" Command="{Binding BackCommand}">
+                    <PathIcon Data="M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z"
+                              Foreground="{StaticResource FhInk}" Width="20" Height="20" />
+                </Button>
+                <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center" Spacing="1">
+                    <TextBlock Text="Checkout" Classes="h2" />
+                    <TextBlock Text="{Binding Cart.RestaurantName}" Classes="caption" />
+                </StackPanel>
+            </Grid>
+
+            <StackPanel IsVisible="{Binding Cart.IsEmpty}" HorizontalAlignment="Center" Spacing="8" Margin="24,64,24,0">
+                <Border Width="80" Height="80" CornerRadius="27" Background="{StaticResource FhPrimarySoft}" HorizontalAlignment="Center">
+                    <TextBlock Text="🍽" FontSize="32" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <TextBlock Text="Nothing to check out" FontSize="17" FontWeight="Bold" HorizontalAlignment="Center" />
+                <TextBlock Text="Your cart is empty. Pick a restaurant and add a few dishes first."
+                           Classes="caption" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="280" />
+                <Button Classes="primary" Command="{Binding BrowseCommand}" Content="Browse restaurants" HorizontalAlignment="Center" Margin="0,8,0,0" Padding="22,0" />
+            </StackPanel>
+
+            <StackPanel IsVisible="{Binding Cart.HasItems}" Margin="18,16,18,24" Spacing="14">
+
+                <Border IsVisible="{Binding HasError}" Background="#FFE7E7" CornerRadius="14" Padding="13,10">
+                    <TextBlock Text="{Binding Error}" Foreground="#A52A2A" FontSize="12" TextWrapping="Wrap" />
+                </Border>
+
+                <StackPanel Spacing="7">
+                    <TextBlock Text="Order details" Classes="section" />
+                    <TextBlock Text="Your name" Classes="tiny" FontWeight="SemiBold" />
+                    <TextBox Text="{Binding CustomerName, Mode=TwoWay}" PlaceholderText="Who is this order for?" />
+                    <TextBlock Text="Please tell us your name." Foreground="{StaticResource FhRed}" FontSize="10"
+                               IsVisible="{Binding NameError}" />
+                    <Grid ColumnDefinitions="*,*" Margin="0,4,0,0">
+                        <StackPanel Spacing="7">
+                            <TextBlock Text="Table number (optional)" Classes="tiny" FontWeight="SemiBold" />
+                            <TextBox Text="{Binding TableNumberText, Mode=TwoWay}" PlaceholderText="e.g. 4" />
+                        </StackPanel>
+                    </Grid>
+                    <TextBlock Text="Special requests" Classes="tiny" FontWeight="SemiBold" Margin="0,4,0,0" />
+                    <TextBox Text="{Binding Notes, Mode=TwoWay}" PlaceholderText="Allergies, no onions, extra spicy..."
+                             AcceptsReturn="True" Height="78" TextWrapping="Wrap" />
+                </StackPanel>
+
+                <Border Classes="card">
+                    <StackPanel Spacing="6">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="Your order" Classes="section" />
+                            <Border Grid.Column="1" Classes="pill" Background="{StaticResource FhPrimarySoft}" Padding="8,3">
+                                <TextBlock Text="{Binding Cart.RestaurantName}" FontSize="9" FontWeight="Bold" Foreground="{StaticResource FhPrimaryDark}" />
+                            </Border>
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding Cart.Lines}" Margin="0,4,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:CartLine">
+                                    <Grid ColumnDefinitions="*,Auto" Margin="0,3,0,0">
+                                        <TextBlock Text="{Binding SummaryText}" FontSize="11" Classes="muted" TextWrapping="Wrap" />
+                                        <TextBlock Grid.Column="1" Text="{Binding LineTotalText}" FontSize="11" Classes="muted" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Border Height="1" Background="{StaticResource FhLine}" Margin="0,7,0,7" />
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="Total" FontSize="14" FontWeight="Bold" />
+                            <TextBlock Grid.Column="1" Text="{Binding Cart.SubtotalText}" FontSize="16" FontWeight="ExtraBold" Foreground="{StaticResource FhPrimary}" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Button Classes="primary" Command="{Binding PlaceOrderCommand}" IsEnabled="{Binding CanPlace}">
+                    <TextBlock Text="{Binding PlaceOrderText}" Foreground="White" FontSize="13" FontWeight="Bold" />
+                </Button>
+                <TextBlock Text="This is a demo checkout. No payment will be taken."
+                           Classes="tiny" HorizontalAlignment="Center" TextAlignment="Center" />
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

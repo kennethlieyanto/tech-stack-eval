@@ -4,6 +4,10 @@
     <Project Path="Demo.Data/Demo.Data.csproj" />
     <Project Path="Demo.Seeder/Demo.Seeder.csproj" />
   </Folder>
+  <Folder Name="/Shared/">
+    <Project Path="Shared/Demo.ApiClient/Demo.ApiClient.csproj" />
+    <Project Path="Shared/Demo.App.Shared/Demo.App.Shared.csproj" />
+  </Folder>
   <Folder Name="/Blazor/">
     <Project Path="BlazorServer/BlazorServer.csproj" />
     <Project Path="BlazorWasmPWA/BlazorWasmPWA.csproj" />

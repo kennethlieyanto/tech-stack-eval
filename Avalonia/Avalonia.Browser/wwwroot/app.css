@@ -1,58 +1,114 @@
-﻿/* HTML styles for the splash screen */
-.avalonia-splash {
-    position: absolute;
+﻿html,
+body {
+    margin: 0;
     height: 100%;
-    width: 100%;
-    background: white;
-    font-family: 'Outfit', sans-serif;
-    justify-content: center;
-    align-items: center;
+    background:
+        radial-gradient(circle at 8% 10%, rgba(229, 72, 47, 0.13), transparent 34%),
+        radial-gradient(circle at 92% 90%, rgba(255, 176, 32, 0.12), transparent 30%),
+        #eee7e1;
+    font-family: "Inter", "Segoe UI", sans-serif;
+    overflow: hidden;
+}
+
+body {
     display: flex;
-    pointer-events: none;
+    align-items: center;
+    justify-content: center;
 }
 
-/* Light theme styles */
-@media (prefers-color-scheme: light) {
-    .avalonia-splash {
-        background: white;
-    }
-
-    .avalonia-splash h2 {
-        color: #1b2a4e;
-    }
-
-    .avalonia-splash a {
-        color: #0D6EFD;
-    }
+#out {
+    position: relative;
+    width: 100%;
+    max-width: 430px;
+    height: 100dvh;
+    overflow: hidden;
+    background: #fff8f3;
 }
 
-@media (prefers-color-scheme: dark) {
-    .avalonia-splash {
-        background: #1b2a4e;
-    }
-
-    .avalonia-splash h2 {
-        color: white;
-    }
-
-    .avalonia-splash a {
-        color: white;
+@media (min-width: 520px) {
+    #out {
+        height: min(924px, calc(100dvh - 36px));
+        border-radius: 34px;
+        box-shadow:
+            0 40px 90px rgba(47, 28, 18, 0.22),
+            0 8px 24px rgba(47, 28, 18, 0.10);
     }
 }
 
-.avalonia-splash h2 {
-    font-weight: 400;
-    font-size: 1.5rem;
+.fh-splash {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: #fff8f3;
 }
 
-.avalonia-splash a {
-    text-decoration: none;
-    font-size: 2.5rem;
-    display: block;   
+.fh-splash-logo {
+    width: 82px;
+    height: 82px;
+    display: grid;
+    place-items: center;
+    border-radius: 26px;
+    color: #fff;
+    font-size: 1.7rem;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    background: linear-gradient(135deg, #d93f27, #f4773d);
+    box-shadow: 0 18px 36px rgba(229, 72, 47, 0.32);
+    animation: fh-pulse 1.6s ease-in-out infinite;
 }
 
-.avalonia-splash.splash-close {
-    transition: opacity 200ms, display 200ms;
-    display: none;
-    opacity: 0;
+.fh-splash-name {
+    margin-top: 6px;
+    color: #1e1b18;
+    font-size: 1.4rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+}
+
+.fh-splash-text {
+    color: #9a9089;
+    font-size: 0.74rem;
+    font-weight: 600;
+}
+
+.fh-splash-bar {
+    width: 148px;
+    height: 6px;
+    margin-top: 12px;
+    border-radius: 999px;
+    background: #f3dfd5;
+    overflow: hidden;
+}
+
+.fh-splash-bar span {
+    display: block;
+    width: 40%;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #e5482f, #f4773d);
+    animation: fh-slide 1.4s ease-in-out infinite;
+}
+
+@keyframes fh-pulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.05);
+    }
+}
+
+@keyframes fh-slide {
+    0% {
+        transform: translateX(-110%);
+    }
+
+    100% {
+        transform: translateX(280%);
+    }
 }

@@ -1,6 +1,9 @@
+using System;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Demo.ApiClient;
+using Demo.Avalonia.Services;
 using Demo.Avalonia.ViewModels;
 using Demo.Avalonia.Views;
 
@@ -18,23 +21,20 @@ public partial class App : Application
 
     public override void OnFrameworkInitializationCompleted()
     {
+        var http = new HttpClient { BaseAddress = new Uri(ApiConfig.BaseUrl) };
+        var shell = new ShellViewModel(new RestaurantApi(http), new ImageLoader(http));
+
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            desktop.MainWindow = new MainWindow
-            {
-                DataContext = new MainViewModel()
-            };
+            desktop.MainWindow = new MainWindow { DataContext = shell };
         }
-        else if (ApplicationLifetime is IActivityApplicationLifetime singleViewFactoryApplicationLifetime)
+        else if (ApplicationLifetime is IActivityApplicationLifetime activity)
         {
-            singleViewFactoryApplicationLifetime.MainViewFactory = () => new MainView { DataContext = new MainViewModel() };
+            activity.MainViewFactory = () => new MainView { DataContext = shell };
         }
-        else if (ApplicationLifetime is ISingleViewApplicationLifetime singleViewPlatform)
+        else if (ApplicationLifetime is ISingleViewApplicationLifetime singleView)
         {
-            singleViewPlatform.MainView = new MainView
-            {
-                DataContext = new MainViewModel()
-            };
+            singleView.MainView = new MainView { DataContext = shell };
         }
 
         base.OnFrameworkInitializationCompleted();

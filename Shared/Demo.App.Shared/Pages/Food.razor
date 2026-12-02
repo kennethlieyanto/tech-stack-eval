@@ -1,0 +1,178 @@
+@page "/food"
+@inject RestaurantApi Api
+@inject NavigationManager Navigation
+@inject ISnackbar Snackbar
+
+<PageTitle>Food · FoodHub</PageTitle>
+
+<div class="page">
+    <PageHeader Title="Food"
+                Subtitle="Restaurants near Kemang"
+                BackUrl="/" />
+
+    <div class="search-box">
+        <MudIcon Icon="@Icons.Material.Filled.Search" Style="color:#9a9089" />
+        <MudTextField @bind-Value="_search"
+                      Placeholder="Search restaurants or cuisine"
+                      Variant="Variant.Text"
+                      Margin="Margin.Dense"
+                      Immediate="true"
+                      Underline="false"
+                      Style="font-size:.85rem" />
+        @if (!string.IsNullOrWhiteSpace(_search))
+        {
+            <button type="button" class="remove-btn" aria-label="Clear search" @onclick="ClearSearch">
+                <MudIcon Icon="@Icons.Material.Filled.Close" Style="font-size:18px" />
+            </button>
+        }
+    </div>
+
+    <div class="filter-row">
+        @foreach (var filter in Filters)
+        {
+            <button type="button"
+                    class="filter-chip @(_filter == filter ? "active" : null)"
+                    @onclick="@(() => SetFilter(filter))">
+                @if (filter == "Top rated")
+                {
+                    <MudIcon Icon="@Icons.Material.Filled.Star" />
+                }
+                @filter
+            </button>
+        }
+    </div>
+
+    @if (_loading)
+    {
+        <div class="content stack">
+            <div class="skeleton skeleton-card"></div>
+            <div class="skeleton skeleton-card"></div>
+            <div class="skeleton skeleton-card"></div>
+        </div>
+    }
+    else if (_error is not null)
+    {
+        <div class="empty">
+            <span class="empty-icon"><MudIcon Icon="@Icons.Material.Filled.WifiOff" /></span>
+            <h3>Could not load restaurants</h3>
+            <p>@_error</p>
+            <button type="button" class="primary-btn" @onclick="LoadAsync">Try again</button>
+        </div>
+    }
+    else
+    {
+        <div class="content">
+            <div class="section-head" style="margin-top:4px">
+                <div>
+                    <h2 class="section-title">@ResultTitle</h2>
+                    <p class="section-sub">@Filtered.Count() restaurant@(Filtered.Count() == 1 ? "" : "s")</p>
+                </div>
+            </div>
+
+            @if (!Filtered.Any())
+            {
+                <div class="empty" style="padding-top:28px">
+                    <span class="empty-icon"><MudIcon Icon="@Icons.Material.Filled.SearchOff" /></span>
+                    <h3>No matches found</h3>
+                    <p>Try another cuisine or clear the filters.</p>
+                    <button type="button" class="secondary-btn" @onclick="ResetFilters">Reset filters</button>
+                </div>
+            }
+            else
+            {
+                <div class="stack">
+                    @foreach (var restaurant in Filtered)
+                    {
+                        <RestaurantCard Restaurant="restaurant" />
+                    }
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private IReadOnlyList<RestaurantDto> _restaurants = [];
+    private bool _loading = true;
+    private string? _error;
+    private string _search = string.Empty;
+    private string _filter = "All";
+
+    private static readonly string[] Filters = ["All", "Open now", "Top rated"];
+
+    private IEnumerable<RestaurantDto> Filtered
+    {
+        get
+        {
+            IEnumerable<RestaurantDto> items = _restaurants;
+
+            if (!string.IsNullOrWhiteSpace(_search))
+            {
+                var term = _search.Trim();
+                items = items.Where(item =>
+                    item.Name.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                    item.Cuisine.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                    (item.Description?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false));
+            }
+
+            items = _filter switch
+            {
+                "Open now" => items.Where(item => item.IsOpen),
+                "Top rated" => items.Where(item => item.Rating >= 4.7).OrderByDescending(item => item.Rating),
+                _ => items,
+            };
+
+            return items.ToList();
+        }
+    }
+
+    private string ResultTitle => _filter switch
+    {
+        "Open now" => "Open right now",
+        "Top rated" => "Top rated near you",
+        _ => "All restaurants",
+    };
+
+    [SupplyParameterFromQuery(Name = "q")]
+    public string? Query { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!string.IsNullOrWhiteSpace(Query))
+        {
+            _search = Query;
+        }
+
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        _error = null;
+        StateHasChanged();
+
+        try
+        {
+            _restaurants = await Api.GetRestaurantsAsync();
+        }
+        catch (Exception ex) when (ex is HttpRequestException or ApiException or TaskCanceledException)
+        {
+            _error = ex is ApiException ? ex.Message : "Check that Demo.Api is running on port 5231.";
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private void SetFilter(string filter) => _filter = filter;
+
+    private void ClearSearch() => _search = string.Empty;
+
+    private void ResetFilters()
+    {
+        _search = string.Empty;
+        _filter = "All";
+    }
+}

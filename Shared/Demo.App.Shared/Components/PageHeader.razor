@@ -1,0 +1,40 @@
+@inject NavigationManager Navigation
+
+<header class="page-header">
+    @if (ShowBack)
+    {
+        <button type="button" class="round-btn" aria-label="Go back" @onclick="GoBack">
+            <MudIcon Icon="@Icons.Material.Filled.ArrowBack" />
+        </button>
+    }
+    <div class="page-header-copy">
+        <h1>@Title</h1>
+        @if (!string.IsNullOrWhiteSpace(Subtitle))
+        {
+            <p>@Subtitle</p>
+        }
+    </div>
+    @if (Actions is not null)
+    {
+        @Actions
+    }
+</header>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter]
+    public string? Subtitle { get; set; }
+
+    [Parameter]
+    public string BackUrl { get; set; } = "/";
+
+    [Parameter]
+    public bool ShowBack { get; set; } = true;
+
+    [Parameter]
+    public RenderFragment? Actions { get; set; }
+
+    private void GoBack() => Navigation.NavigateTo(BackUrl);
+}

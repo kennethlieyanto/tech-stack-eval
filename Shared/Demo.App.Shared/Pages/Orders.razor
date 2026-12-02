@@ -1,0 +1,130 @@
+@page "/orders"
+@inject RestaurantApi Api
+@inject NavigationManager Navigation
+
+<PageTitle>Orders · FoodHub</PageTitle>
+
+<div class="page">
+    <PageHeader Title="Your orders"
+                Subtitle="Track what is cooking"
+                ShowBack="false">
+        <Actions>
+            <button type="button" class="round-btn" aria-label="Refresh orders" @onclick="LoadAsync" disabled="@_loading">
+                <MudIcon Icon="@Icons.Material.Filled.Refresh" />
+            </button>
+        </Actions>
+    </PageHeader>
+
+    <div class="filter-row" style="padding-top:6px">
+        @foreach (var filter in Filters)
+        {
+            <button type="button"
+                    class="filter-chip @(_filter == filter ? "active" : null)"
+                    @onclick="@(() => _filter = filter)">
+                @filter
+            </button>
+        }
+    </div>
+
+    @if (_loading && _orders.Count == 0)
+    {
+        <div class="content stack">
+            <div class="skeleton skeleton-card"></div>
+            <div class="skeleton skeleton-card"></div>
+            <div class="skeleton skeleton-card"></div>
+        </div>
+    }
+    else if (_error is not null)
+    {
+        <div class="empty">
+            <span class="empty-icon"><MudIcon Icon="@Icons.Material.Filled.WifiOff" /></span>
+            <h3>Could not load orders</h3>
+            <p>@_error</p>
+            <button type="button" class="primary-btn" @onclick="LoadAsync">Try again</button>
+        </div>
+    }
+    else if (!Filtered.Any())
+    {
+        <div class="empty">
+            <span class="empty-icon"><MudIcon Icon="@Icons.Material.Filled.ReceiptLong" Style="font-size:34px" /></span>
+            <h3>No orders yet</h3>
+            <p>@(_filter == "All" ? "Your FoodHub orders will appear here once you place one." : "Nothing in this list right now.")</p>
+            <button type="button" class="primary-btn" @onclick="@(() => Navigation.NavigateTo("food"))">Find something to eat</button>
+        </div>
+    }
+    else
+    {
+        <div class="content stack" style="padding-top:10px">
+            @foreach (var order in Filtered)
+            {
+                <a class="order-card" href="@($"orders/{order.Id}")">
+                    <div class="order-head">
+                        <div>
+                            <h4>@order.RestaurantName</h4>
+                            <p>Order #@order.Id · @Display.RelativeTime(order.CreatedAt)</p>
+                        </div>
+                        <StatusPill Status="@order.Status" />
+                    </div>
+                    <p class="order-items">@ItemSummary(order)</p>
+                    <div class="order-foot">
+                        <span class="faint" style="font-size:.68rem">@order.ItemCount item@(order.ItemCount == 1 ? "" : "s")</span>
+                        <span class="order-total">@Display.Money(order.Total)</span>
+                    </div>
+                </a>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [SupplyParameterFromQuery(Name = "restaurantId")]
+    public int? RestaurantId { get; set; }
+
+    private List<OrderDto> _orders = [];
+    private bool _loading = true;
+    private string? _error;
+    private string _filter = "All";
+
+    private static readonly string[] Filters = ["All", "Active", "Past"];
+
+    private IEnumerable<OrderDto> Filtered => _filter switch
+    {
+        "Active" => _orders.Where(order => order.Status is "Pending" or "Preparing" or "Ready"),
+        "Past" => _orders.Where(order => order.Status is "Completed" or "Cancelled"),
+        _ => _orders,
+    };
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        _error = null;
+        StateHasChanged();
+
+        try
+        {
+            _orders = [.. (await Api.GetOrdersAsync(RestaurantId)).OrderByDescending(order => order.CreatedAt)];
+        }
+        catch (Exception ex) when (ex is HttpRequestException or ApiException or TaskCanceledException)
+        {
+            _error = ex is ApiException ? ex.Message : "Check that Demo.Api is running on port 5231.";
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private static string ItemSummary(OrderDto order)
+    {
+        var items = order.Items.Select(item => $"{item.Quantity}× {item.ItemName}").ToList();
+        if (items.Count == 0)
+        {
+            return "No items";
+        }
+
+        var summary = string.Join(", ", items.Take(3));
+        return items.Count > 3 ? $"{summary} +{items.Count - 3} more" : summary;
+    }
+}

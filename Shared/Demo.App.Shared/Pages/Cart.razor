@@ -1,0 +1,110 @@
+@page "/cart"
+@inject CartState CartStore
+@inject NavigationManager Navigation
+@inject ISnackbar Snackbar
+
+<PageTitle>Your cart · FoodHub</PageTitle>
+
+<div class="page">
+    <PageHeader Title="Your cart"
+                Subtitle="@(CartStore.IsEmpty ? "Nothing here yet" : CartStore.RestaurantName)"
+                BackUrl="@(CartStore.IsEmpty ? "/" : "food")">
+        <Actions>
+            @if (!CartStore.IsEmpty)
+            {
+                <button type="button" class="round-btn" aria-label="Clear cart" @onclick="ClearCart">
+                    <MudIcon Icon="@Icons.Material.Filled.DeleteOutline" />
+                </button>
+            }
+        </Actions>
+    </PageHeader>
+
+    @if (CartStore.IsEmpty)
+    {
+        <div class="empty">
+            <span class="empty-icon"><MudIcon Icon="@Icons.Material.Filled.ShoppingBag" Style="font-size:34px" /></span>
+            <h3>Your cart is empty</h3>
+            <p>Add something delicious from a restaurant and it will show up here.</p>
+            <button type="button" class="primary-btn" @onclick="@(() => Navigation.NavigateTo("food"))">Browse restaurants</button>
+        </div>
+    }
+    else
+    {
+        <div class="content stack">
+            <div class="stack">
+                @foreach (var line in CartStore.Lines)
+                {
+                    <article class="cart-line">
+                        <div class="thumb">
+                            <div class="img-fallback" style="@($"background:{GradientFor(line.MenuItem.Id)}")">
+                                @Display.Initials(line.MenuItem.Name)
+                            </div>
+                            @if (!string.IsNullOrWhiteSpace(line.MenuItem.ImageUrl))
+                            {
+                                <img src="@line.MenuItem.ImageUrl" alt="" loading="lazy" onerror="this.remove()" />
+                            }
+                        </div>
+                        <div class="cart-line-copy">
+                            <h4>@line.MenuItem.Name</h4>
+                            <div class="price">@Display.Money(line.MenuItem.Price) each</div>
+                            <div class="qty">
+                                <button type="button" aria-label="Decrease" @onclick="@(() => CartStore.Decrement(line.MenuItem.Id))">
+                                    <MudIcon Icon="@Icons.Material.Filled.Remove" Style="font-size:16px" />
+                                </button>
+                                <span>@line.Quantity</span>
+                                <button type="button" aria-label="Increase" @onclick="@(() => CartStore.Increment(line.MenuItem.Id))">
+                                    <MudIcon Icon="@Icons.Material.Filled.Add" Style="font-size:16px" />
+                                </button>
+                            </div>
+                        </div>
+                        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+                            <span class="line-total">@Display.Money(line.LineTotal)</span>
+                            <button type="button" class="remove-btn" aria-label="Remove" @onclick="@(() => CartStore.Remove(line.MenuItem.Id))">
+                                <MudIcon Icon="@Icons.Material.Filled.Close" Style="font-size:16px" />
+                            </button>
+                        </div>
+                    </article>
+                }
+            </div>
+
+            <div class="surface-card">
+                <div class="summary-row">
+                    <span>Subtotal · @CartStore.TotalItems item@(CartStore.TotalItems == 1 ? "" : "s")</span>
+                    <span>@Display.Money(CartStore.Subtotal)</span>
+                </div>
+                <div class="summary-row">
+                    <span>Service fee</span>
+                    <span style="color:var(--fh-green);font-weight:700">Free</span>
+                </div>
+                <div class="divider"></div>
+                <div class="summary-row total">
+                    <span>Total</span>
+                    <span>@Display.Money(CartStore.Subtotal)</span>
+                </div>
+            </div>
+
+            <button type="button" class="primary-btn" @onclick="@(() => Navigation.NavigateTo("checkout"))">
+                Continue to checkout · @Display.Money(CartStore.Subtotal)
+            </button>
+            <button type="button" class="secondary-btn" @onclick="@(() => Navigation.NavigateTo("food"))">
+                Add more items
+            </button>
+        </div>
+    }
+</div>
+
+@code {
+    private void ClearCart()
+    {
+        CartStore.Clear();
+        Snackbar.Add("Cart cleared.", Severity.Info);
+    }
+
+    private static string GradientFor(int id) => (id % 4) switch
+    {
+        0 => "linear-gradient(135deg,#f6b89f,#e5482f)",
+        1 => "linear-gradient(135deg,#ffd27b,#d97706)",
+        2 => "linear-gradient(135deg,#a7e3c6,#1d9a6c)",
+        _ => "linear-gradient(135deg,#c7b8ff,#6d5ce0)",
+    };
+}

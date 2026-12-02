@@ -2,14 +2,44 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="using:Demo.Avalonia"
              x:Class="Demo.Avalonia.App"
-             RequestedThemeVariant="Default">
-             <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
+             RequestedThemeVariant="Light">
 
     <Application.DataTemplates>
         <local:ViewLocator />
     </Application.DataTemplates>
 
+    <Application.Resources>
+        <ResourceDictionary>
+            <SolidColorBrush x:Key="FhPrimary" Color="#E5482F" />
+            <SolidColorBrush x:Key="FhPrimaryDark" Color="#C93A24" />
+            <SolidColorBrush x:Key="FhPrimarySoft" Color="#FFE9E3" />
+            <SolidColorBrush x:Key="FhInk" Color="#1E1B18" />
+            <SolidColorBrush x:Key="FhMuted" Color="#6B6560" />
+            <SolidColorBrush x:Key="FhFaint" Color="#9A9089" />
+            <SolidColorBrush x:Key="FhBg" Color="#FFF8F3" />
+            <SolidColorBrush x:Key="FhSurface" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="FhLine" Color="#F1E4DA" />
+            <SolidColorBrush x:Key="FhAmber" Color="#FFB020" />
+            <SolidColorBrush x:Key="FhGreen" Color="#1D9A6C" />
+            <SolidColorBrush x:Key="FhRed" Color="#D64545" />
+            <SolidColorBrush x:Key="FhPageBackground" Color="#EEE7E1" />
+
+            <LinearGradientBrush x:Key="FhHeroBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+                <GradientStop Color="#D93F27" Offset="0" />
+                <GradientStop Color="#E5482F" Offset="0.52" />
+                <GradientStop Color="#F4773D" Offset="1" />
+            </LinearGradientBrush>
+
+            <LinearGradientBrush x:Key="FhPromoBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+                <GradientStop Color="#2A1912" Offset="0" />
+                <GradientStop Color="#4F2417" Offset="0.58" />
+                <GradientStop Color="#7A3220" Offset="1" />
+            </LinearGradientBrush>
+        </ResourceDictionary>
+    </Application.Resources>
+
     <Application.Styles>
         <Fluent2Theme />
+        <StyleInclude Source="avares://Demo.Avalonia/Styles/FoodHubStyles.axaml" />
     </Application.Styles>
 </Application>

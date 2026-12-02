@@ -1,0 +1,27 @@
+@inherits LayoutComponentBase
+@implements IDisposable
+
+<MudThemeProvider Theme="@FoodHubTheme.Theme" />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+<div class="app-viewport">
+    <div class="app-frame">
+        <div class="app-scroll" id="app-scroll">
+            @Body
+        </div>
+        <BottomNav />
+    </div>
+</div>
+
+@code {
+    [Inject]
+    private CartState Cart { get; set; } = default!;
+
+    protected override void OnInitialized() => Cart.Changed += HandleCartChanged;
+
+    private void HandleCartChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Cart.Changed -= HandleCartChanged;
+}

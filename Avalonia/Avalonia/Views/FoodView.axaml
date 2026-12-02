@@ -1,0 +1,98 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Demo.Avalonia.ViewModels"
+             x:Class="Demo.Avalonia.Views.FoodView"
+             x:DataType="vm:FoodViewModel"
+             x:CompileBindings="True">
+
+    <Grid RowDefinitions="Auto,Auto,*">
+        <StackPanel Grid.Row="0" Margin="12,12,12,0">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <Button Classes="iconbtn" Command="{Binding BackCommand}">
+                    <PathIcon Data="M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z"
+                              Foreground="{StaticResource FhInk}" Width="20" Height="20" />
+                </Button>
+                <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center" Spacing="1">
+                    <TextBlock Text="Food" Classes="h2" />
+                    <TextBlock Text="Restaurants near Kemang" Classes="caption" />
+                </StackPanel>
+            </Grid>
+
+            <TextBox Text="{Binding Search, Mode=TwoWay}" PlaceholderText="Search restaurants or cuisine" Margin="0,12,0,0" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" Margin="12,12,12,0" Spacing="8">
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Hidden">
+                <StackPanel Orientation="Horizontal" Spacing="8" x:Name="FilterPanel">
+                    <Button Classes="chip active" Tag="All" Click="OnFilterClick" Content="All" />
+                    <Button Classes="chip" Tag="Open now" Click="OnFilterClick" Content="Open now" />
+                    <Button Classes="chip" Tag="Top rated" Click="OnFilterClick" Content="Top rated" />
+                </StackPanel>
+            </ScrollViewer>
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" Margin="0,10,0,0">
+            <StackPanel Margin="18,0,18,24">
+                <ProgressBar IsIndeterminate="True" IsVisible="{Binding ShowLoading}" Margin="0,8,0,10" />
+
+                <Border Classes="card" IsVisible="{Binding HasError}" Padding="18" Margin="0,4,0,0">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Could not load restaurants" FontWeight="Bold" />
+                        <TextBlock Text="{Binding Error}" Classes="caption" TextWrapping="Wrap" />
+                        <Button Classes="secondary" Command="{Binding RetryCommand}" Content="Try again" HorizontalAlignment="Left" />
+                    </StackPanel>
+                </Border>
+
+                <StackPanel IsVisible="{Binding ShowContent}" Spacing="0">
+                    <StackPanel Spacing="2" Margin="0,4,0,12">
+                        <TextBlock Text="{Binding ResultTitle}" Classes="section" />
+                        <TextBlock Text="{Binding ResultCountText}" Classes="caption" />
+                    </StackPanel>
+
+                    <ItemsControl ItemsSource="{Binding Restaurants}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:RestaurantCardViewModel">
+                                <Button Classes="plain" Click="OnRestaurantClick" Margin="0,0,0,10">
+                                    <Border Classes="card" Padding="10">
+                                        <Grid ColumnDefinitions="88,*">
+                                            <Border Width="88" Height="88" CornerRadius="15" ClipToBounds="True" Background="{Binding FallbackBrush}">
+                                                <Grid>
+                                                    <TextBlock Text="{Binding Initials}" FontSize="18" FontWeight="ExtraBold" Foreground="#D9FFFFFF"
+                                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                    <Image Source="{Binding Image}" Stretch="UniformToFill" />
+                                                </Grid>
+                                            </Border>
+                                            <StackPanel Grid.Column="1" Margin="12,2,0,0" Spacing="4" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding Meta}" Classes="caption" TextTrimming="CharacterEllipsis" />
+                                                <StackPanel Orientation="Horizontal" Spacing="7" Margin="0,3,0,0">
+                                                    <Border Classes="pill" Background="{Binding StatusBackground}" Padding="7,3">
+                                                        <TextBlock Text="{Binding StatusText}" FontSize="8" FontWeight="ExtraBold" Foreground="{Binding StatusForeground}" />
+                                                    </Border>
+                                                    <Border Classes="pill" Background="#FFF5DC" Padding="7,3">
+                                                        <TextBlock Text="{Binding RatingText}" FontSize="8" FontWeight="ExtraBold" Foreground="#8A5C00" />
+                                                    </Border>
+                                                    <TextBlock Text="{Binding DistanceText}" Classes="faint" FontSize="9" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <StackPanel IsVisible="{Binding !HasResults}" HorizontalAlignment="Center" Spacing="8" Margin="0,36,0,0">
+                        <Border Width="76" Height="76" CornerRadius="26" Background="{StaticResource FhPrimarySoft}" HorizontalAlignment="Center">
+                            <TextBlock Text="?" FontSize="30" FontWeight="ExtraBold" Foreground="{StaticResource FhPrimary}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <TextBlock Text="No matches found" FontSize="16" FontWeight="Bold" HorizontalAlignment="Center" />
+                        <TextBlock Text="Try another cuisine or clear the filters." Classes="caption" HorizontalAlignment="Center" />
+                        <Button Classes="secondary" Click="OnResetClick" Content="Reset filters" HorizontalAlignment="Center" />
+                    </StackPanel>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

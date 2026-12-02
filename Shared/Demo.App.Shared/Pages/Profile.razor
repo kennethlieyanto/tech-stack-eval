@@ -1,0 +1,123 @@
+@page "/profile"
+@inject RestaurantApi Api
+@inject ISnackbar Snackbar
+@inject NavigationManager Navigation
+
+<PageTitle>Profile · FoodHub</PageTitle>
+
+<div class="page">
+    <header class="profile-hero">
+        <div class="profile-top">
+            <div class="profile-avatar">FH</div>
+            <div>
+                <h1>FoodHub Guest</h1>
+                <p>guest@foodhub.demo · Kemang, Jakarta</p>
+            </div>
+        </div>
+        <div class="stat-row">
+            <div class="stat">
+                <strong>@(_orderCount?.ToString() ?? "—")</strong>
+                <span>Orders</span>
+            </div>
+            <div class="stat">
+                <strong>3</strong>
+                <span>Favourites</span>
+            </div>
+            <div class="stat">
+                <strong>240</strong>
+                <span>Points</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="content">
+        <div class="section-head" style="margin-top:4px">
+            <h2 class="section-title">Account</h2>
+        </div>
+
+        <div class="surface-card" style="padding:0;overflow:hidden">
+            <button type="button" class="menu-row" @onclick="@(() => ComingSoon("Saved addresses"))">
+                <span class="menu-row-icon"><MudIcon Icon="@Icons.Material.Filled.LocationOn" /></span>
+                <span class="menu-row-copy">
+                    <strong>Saved addresses</strong>
+                    <span>Home, office and more</span>
+                </span>
+                <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Style="color:#c9bdb5" />
+            </button>
+            <button type="button" class="menu-row" @onclick="@(() => ComingSoon("Payment methods"))">
+                <span class="menu-row-icon"><MudIcon Icon="@Icons.Material.Filled.CreditCard" /></span>
+                <span class="menu-row-copy">
+                    <strong>Payment methods</strong>
+                    <span>Cards, e-wallet and cash</span>
+                </span>
+                <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Style="color:#c9bdb5" />
+            </button>
+            <button type="button" class="menu-row" @onclick="@(() => ComingSoon("Vouchers"))">
+                <span class="menu-row-icon"><MudIcon Icon="@Icons.Material.Filled.LocalOffer" /></span>
+                <span class="menu-row-copy">
+                    <strong>Vouchers & promos</strong>
+                    <span>3 rewards waiting for you</span>
+                </span>
+                <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Style="color:#c9bdb5" />
+            </button>
+        </div>
+
+        <div class="section-head">
+            <h2 class="section-title">Support</h2>
+        </div>
+
+        <div class="surface-card" style="padding:0;overflow:hidden">
+            <button type="button" class="menu-row" @onclick="@(() => Navigation.NavigateTo("orders"))">
+                <span class="menu-row-icon"><MudIcon Icon="@Icons.Material.Filled.ReceiptLong" /></span>
+                <span class="menu-row-copy">
+                    <strong>My orders</strong>
+                    <span>Track active and past orders</span>
+                </span>
+                <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Style="color:#c9bdb5" />
+            </button>
+            <button type="button" class="menu-row" @onclick="@(() => ComingSoon("Help center"))">
+                <span class="menu-row-icon"><MudIcon Icon="@Icons.Material.Filled.SupportAgent" /></span>
+                <span class="menu-row-copy">
+                    <strong>Help center</strong>
+                    <span>FAQs and live chat</span>
+                </span>
+                <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Style="color:#c9bdb5" />
+            </button>
+            <button type="button" class="menu-row" @onclick="@(() => ComingSoon("Settings"))">
+                <span class="menu-row-icon"><MudIcon Icon="@Icons.Material.Filled.Settings" /></span>
+                <span class="menu-row-copy">
+                    <strong>Settings</strong>
+                    <span>Notifications, language and privacy</span>
+                </span>
+                <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Style="color:#c9bdb5" />
+            </button>
+        </div>
+
+        <div class="surface-card" style="margin-top:16px;text-align:center">
+            <span class="badge badge-soft">FoodHub demo</span>
+            <p class="faint" style="margin:8px 0 0;font-size:.68rem;line-height:1.5">
+                Super-app playground · Blazor Server, WASM, Auto and Avalonia<br />
+                v1.0.0 · consumes Demo.Api on port 5231
+            </p>
+        </div>
+    </div>
+</div>
+
+@code {
+    private int? _orderCount;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _orderCount = (await Api.GetOrdersAsync()).Count;
+        }
+        catch
+        {
+            _orderCount = null;
+        }
+    }
+
+    private void ComingSoon(string feature) =>
+        Snackbar.Add($"{feature} is coming soon.", Severity.Normal);
+}

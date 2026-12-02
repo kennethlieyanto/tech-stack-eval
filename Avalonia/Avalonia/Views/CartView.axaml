@@ -1,0 +1,106 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Demo.Avalonia.ViewModels"
+             x:Class="Demo.Avalonia.Views.CartView"
+             x:DataType="vm:CartViewModel"
+             x:CompileBindings="True">
+
+    <ScrollViewer VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel>
+
+            <Grid Margin="12,12,12,0" ColumnDefinitions="Auto,*,Auto">
+                <Button Classes="iconbtn" Command="{Binding BackCommand}">
+                    <PathIcon Data="M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z"
+                              Foreground="{StaticResource FhInk}" Width="20" Height="20" />
+                </Button>
+                <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center" Spacing="1">
+                    <TextBlock Text="Your cart" Classes="h2" />
+                    <TextBlock Text="{Binding Cart.RestaurantName}" Classes="caption" />
+                </StackPanel>
+                <Button Grid.Column="2" Classes="iconbtn" Command="{Binding ClearCommand}" IsVisible="{Binding Cart.HasItems}" ToolTip.Tip="Clear cart">
+                    <PathIcon Data="M19,4H15.5L14.5,3H9.5L8.5,4H5V6H19M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19Z"
+                              Foreground="{StaticResource FhRed}" Width="19" Height="19" />
+                </Button>
+            </Grid>
+
+            <StackPanel IsVisible="{Binding Cart.IsEmpty}" HorizontalAlignment="Center" Spacing="8" Margin="24,64,24,0">
+                <Border Width="80" Height="80" CornerRadius="27" Background="{StaticResource FhPrimarySoft}" HorizontalAlignment="Center">
+                    <PathIcon Data="M17,18C15.89,18 15,18.89 15,20A2,2 0 0,0 17,22A2,2 0 0,0 19,20C19,18.89 18.1,18 17,18M1,2V4H3L6.6,11.59L5.24,14.04C5.09,14.32 5,14.65 5,15A2,2 0 0,0 7,17H19V15H7.42A0.25,0.25 0 0,1 7.17,14.75C7.17,14.7 7.18,14.66 7.2,14.63L8.1,13H15.55C16.3,13 16.96,12.58 17.3,11.97L20.88,5.5C20.95,5.34 21,5.17 21,5A1,1 0 0,0 20,4H5.21L4.27,2M7,18C5.89,18 5,18.89 5,20A2,2 0 0,0 7,22A2,2 0 0,0 9,20C9,18.89 8.1,18 7,18Z"
+                              Foreground="{StaticResource FhPrimary}" Width="32" Height="32"
+                              HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <TextBlock Text="Your cart is empty" FontSize="17" FontWeight="Bold" HorizontalAlignment="Center" />
+                <TextBlock Text="Add something delicious from a restaurant and it will show up here."
+                           Classes="caption" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="280" />
+                <Button Classes="primary" Command="{Binding BrowseCommand}" Content="Browse restaurants" HorizontalAlignment="Center" Margin="0,8,0,0" Padding="22,0" />
+            </StackPanel>
+
+            <StackPanel IsVisible="{Binding Cart.HasItems}" Margin="18,14,18,24" Spacing="10">
+                <ItemsControl ItemsSource="{Binding Cart.Lines}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:CartLine">
+                            <Border Classes="card" Padding="10" Margin="0,0,0,10">
+                                <Grid ColumnDefinitions="72,*,Auto">
+                                    <Border Width="72" Height="72" CornerRadius="13" ClipToBounds="True" Background="{Binding FallbackBrush}">
+                                        <Grid>
+                                            <TextBlock Text="{Binding Initials}" FontSize="15" FontWeight="ExtraBold" Foreground="#D9FFFFFF"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Border>
+                                    <StackPanel Grid.Column="1" Margin="12,2,8,2" Spacing="3" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding MenuItem.Name}" FontSize="13" FontWeight="Bold" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding PriceText}" Classes="caption" />
+                                        <StackPanel Orientation="Horizontal" Spacing="5" Margin="0,3,0,0">
+                                            <Button Classes="addbtn" Width="26" Height="26" CornerRadius="8" Click="OnMinusClick">
+                                                <PathIcon Data="M19,13H5V11H19V13Z" Foreground="{StaticResource FhPrimary}" Width="14" Height="14" />
+                                            </Button>
+                                            <TextBlock Text="{Binding Quantity}" FontSize="12" FontWeight="Bold" MinWidth="22"
+                                                       TextAlignment="Center" VerticalAlignment="Center" />
+                                            <Button Classes="addbtn" Width="26" Height="26" CornerRadius="8" Click="OnPlusClick">
+                                                <PathIcon Data="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z" Foreground="{StaticResource FhPrimary}" Width="14" Height="14" />
+                                            </Button>
+                                        </StackPanel>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="9" HorizontalAlignment="Right">
+                                        <TextBlock Text="{Binding LineTotalText}" FontSize="12" FontWeight="Bold" HorizontalAlignment="Right" />
+                                        <Button Classes="plain" Click="OnRemoveClick" Width="24" Height="24">
+                                            <PathIcon Data="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z"
+                                                      Foreground="{StaticResource FhFaint}" Width="14" Height="14"
+                                                      HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Button>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <Border Classes="card">
+                    <StackPanel Spacing="5">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="{Binding Cart.ItemCountText}" Classes="caption" />
+                            <TextBlock Grid.Column="1" Text="{Binding Cart.SubtotalText}" Classes="caption" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="Service fee" Classes="caption" />
+                            <TextBlock Grid.Column="1" Text="Free" FontSize="11" FontWeight="Bold" Foreground="{StaticResource FhGreen}" />
+                        </Grid>
+                        <Border Height="1" Background="{StaticResource FhLine}" Margin="0,7,0,7" />
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="Total" FontSize="14" FontWeight="Bold" />
+                            <TextBlock Grid.Column="1" Text="{Binding Cart.SubtotalText}" FontSize="16" FontWeight="ExtraBold" Foreground="{StaticResource FhPrimary}" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Button Classes="primary" Command="{Binding CheckoutCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="5" HorizontalAlignment="Center">
+                        <TextBlock Text="Continue to checkout ·" Foreground="White" FontSize="13" FontWeight="Bold" />
+                        <TextBlock Text="{Binding Cart.SubtotalText}" Foreground="White" FontSize="13" FontWeight="Bold" />
+                    </StackPanel>
+                </Button>
+                <Button Classes="secondary" Command="{Binding BrowseCommand}" Content="Add more items" />
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

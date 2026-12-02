@@ -1,0 +1,19 @@
+{
+  "name": "FoodHub",
+  "short_name": "FoodHub",
+  "description": "Every craving, one tap. A mobile-first restaurant demo built with Blazor WebAssembly.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fff8f3",
+  "theme_color": "#e5482f",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

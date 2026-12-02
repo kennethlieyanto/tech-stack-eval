@@ -1,0 +1,172 @@
+@page "/orders/{Id:int}"
+@inject RestaurantApi Api
+@inject NavigationManager Navigation
+
+<PageTitle>Order #@Id · FoodHub</PageTitle>
+
+<div class="page">
+    <PageHeader Title="@($"Order #{Id}")"
+                Subtitle="@(_order?.RestaurantName ?? "Order details")"
+                BackUrl="orders">
+        <Actions>
+            <button type="button" class="round-btn" aria-label="Refresh order" @onclick="LoadAsync" disabled="@_loading">
+                <MudIcon Icon="@Icons.Material.Filled.Refresh" />
+            </button>
+        </Actions>
+    </PageHeader>
+
+    @if (_loading && _order is null)
+    {
+        <div class="content stack">
+            <div class="skeleton" style="height:180px;border-radius:20px"></div>
+            <div class="skeleton" style="height:130px;border-radius:20px"></div>
+        </div>
+    }
+    else if (_error is not null || _order is null)
+    {
+        <div class="empty">
+            <span class="empty-icon"><MudIcon Icon="@Icons.Material.Filled.ErrorOutline" /></span>
+            <h3>Order unavailable</h3>
+            <p>@(_error ?? "This order could not be found.")</p>
+            <button type="button" class="primary-btn" @onclick="LoadAsync">Try again</button>
+        </div>
+    }
+    else
+    {
+        <div class="content stack">
+            <section class="surface-card">
+                <div class="row-between">
+                    <div>
+                        <h2 class="section-title">@_order.RestaurantName</h2>
+                        <p class="section-sub">@Display.OrderDate(_order.CreatedAt)</p>
+                    </div>
+                    <StatusPill Status="@_order.Status" />
+                </div>
+
+                @if (_order.Status == "Cancelled")
+                {
+                    <MudAlert Severity="Severity.Error" Dense="true" Class="mt-3" Style="border-radius:12px;font-size:.78rem">
+                        This order was cancelled.
+                    </MudAlert>
+                }
+                else
+                {
+                    <div class="timeline mt-3">
+                        @for (var index = 0; index < Steps.Length; index++)
+                        {
+                            var step = Steps[index];
+                            var done = index <= StatusIndex;
+                            <div class="timeline-step @(done ? "done" : null)">
+                                <span class="timeline-dot">
+                                    @if (done)
+                                    {
+                                        <MudIcon Icon="@Icons.Material.Filled.Check" />
+                                    }
+                                </span>
+                                <div class="timeline-copy">
+                                    <strong>@step.Label</strong>
+                                    <span>@step.Hint</span>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </section>
+
+            <section class="surface-card">
+                <h2 class="section-title" style="margin-bottom:8px">Items</h2>
+                @foreach (var item in _order.Items)
+                {
+                    <div class="summary-row">
+                        <span>@item.Quantity × @item.ItemName</span>
+                        <span>@Display.Money(item.LineTotal)</span>
+                    </div>
+                }
+                <div class="divider"></div>
+                <div class="summary-row">
+                    <span>Total items</span>
+                    <span>@_order.ItemCount</span>
+                </div>
+                <div class="summary-row total">
+                    <span>Total</span>
+                    <span>@Display.Money(_order.Total)</span>
+                </div>
+            </section>
+
+            <section class="surface-card">
+                <h2 class="section-title" style="margin-bottom:8px">Details</h2>
+                <div class="summary-row">
+                    <span>Customer</span>
+                    <span>@_order.CustomerName</span>
+                </div>
+                <div class="summary-row">
+                    <span>Table</span>
+                    <span>@(_order.TableNumber?.ToString() ?? "Takeaway")</span>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(_order.Notes))
+                {
+                    <div class="summary-row" style="align-items:flex-start">
+                        <span>Notes</span>
+                        <span style="max-width:65%;text-align:right">@_order.Notes</span>
+                    </div>
+                }
+            </section>
+
+            <button type="button" class="secondary-btn" @onclick="@(() => Navigation.NavigateTo("food"))">
+                Order something else
+            </button>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private OrderDto? _order;
+    private bool _loading = true;
+    private string? _error;
+
+    private static readonly (string Label, string Hint)[] Steps =
+    [
+        ("Order placed", "The restaurant has your order."),
+        ("Being prepared", "Fresh ingredients, hot pans."),
+        ("Ready to serve", "Your food is ready."),
+        ("Completed", "Enjoy your meal."),
+    ];
+
+    private int StatusIndex => _order?.Status switch
+    {
+        "Pending" => 0,
+        "Preparing" => 1,
+        "Ready" => 2,
+        "Completed" => 3,
+        _ => -1,
+    };
+
+    protected override async Task OnParametersSetAsync() => await LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        _error = null;
+        StateHasChanged();
+
+        try
+        {
+            _order = await Api.GetOrderAsync(Id);
+            if (_order is null)
+            {
+                _error = $"Order {Id} was not found.";
+            }
+        }
+        catch (Exception ex) when (ex is HttpRequestException or ApiException or TaskCanceledException)
+        {
+            _error = ex is ApiException ? ex.Message : "Check that Demo.Api is running on port 5231.";
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+}

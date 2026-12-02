@@ -1,18 +1,118 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:Demo.Avalonia.ViewModels"
-             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="Demo.Avalonia.Views.MainView"
-             x:DataType="vm:MainViewModel">
-    <Design.DataContext>
-        <!-- This only sets the DataContext for the previewer in an IDE,
-             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
-        <vm:MainViewModel />
-    </Design.DataContext>
+             x:DataType="vm:ShellViewModel"
+             x:CompileBindings="True">
 
-    <TextBox Text="{Binding Greeting}"
-             HorizontalAlignment="Center"
-             VerticalAlignment="Center" />
+    <Grid Background="{StaticResource FhPageBackground}">
+        <Border Background="{StaticResource FhBg}" ClipToBounds="True">
+            <Grid RowDefinitions="*,Auto">
+                <ContentControl Grid.Row="0" Content="{Binding CurrentPage}" />
+
+                <Border Grid.Row="1"
+                        Background="{StaticResource FhSurface}"
+                        BorderBrush="{StaticResource FhLine}"
+                        BorderThickness="0,1,0,0">
+                    <Grid RowDefinitions="Auto,58">
+                        <Grid Grid.Row="0" x:Name="NavGrid" Background="Transparent" ColumnDefinitions="*,*,*,*" Margin="8,7,8,0" PointerPressed="OnNavGridPressed">
+
+                            <Button Grid.Column="0"
+                                    Classes="nav"
+                                    Classes.active="{Binding IsHomeTab}"
+                                   >
+                                <StackPanel Spacing="2">
+                                    <PathIcon Width="22" Height="22"
+                                              Classes.active="{Binding IsHomeTab}"
+                                              Data="M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z" />
+                                    <TextBlock Classes="navlabel" Classes.active="{Binding IsHomeTab}" Text="Home" />
+                                </StackPanel>
+                            </Button>
+
+                            <Button Grid.Column="1"
+                                    Classes="nav"
+                                    Classes.active="{Binding IsOrdersTab}"
+                                   >
+                                <StackPanel Spacing="2">
+                                    <PathIcon Width="22" Height="22"
+                                              Classes.active="{Binding IsOrdersTab}"
+                                              Data="M6,2H18A2,2 0 0,1 20,4V20L18,19L16,20L14,19L12,20L10,19L8,20L6,19L4,20V4A2,2 0 0,1 6,2M7,5V7H17V5H7M7,9V11H17V9H7M7,13V15H14V13H7Z" />
+                                    <TextBlock Classes="navlabel" Classes.active="{Binding IsOrdersTab}" Text="Orders" />
+                                </StackPanel>
+                            </Button>
+
+                            <Button Grid.Column="2"
+                                    Classes="nav"
+                                    Classes.active="{Binding IsCartTab}"
+                                   >
+                                <StackPanel Spacing="2">
+                                    <Grid Width="26" Height="24" HorizontalAlignment="Center">
+                                        <PathIcon Width="22" Height="22"
+                                                  HorizontalAlignment="Left"
+                                                  VerticalAlignment="Top"
+                                                  Classes.active="{Binding IsCartTab}"
+                                                  Data="M17,18C15.89,18 15,18.89 15,20A2,2 0 0,0 17,22A2,2 0 0,0 19,20C19,18.89 18.1,18 17,18M1,2V4H3L6.6,11.59L5.24,14.04C5.09,14.32 5,14.65 5,15A2,2 0 0,0 7,17H19V15H7.42A0.25,0.25 0 0,1 7.17,14.75C7.17,14.7 7.18,14.66 7.2,14.63L8.1,13H15.55C16.3,13 16.96,12.58 17.3,11.97L20.88,5.5C20.95,5.34 21,5.17 21,5A1,1 0 0,0 20,4H5.21L4.27,2M7,18C5.89,18 5,18.89 5,20A2,2 0 0,0 7,22A2,2 0 0,0 9,20C9,18.89 8.1,18 7,18Z" />
+                                        <Border IsVisible="{Binding HasCartItems}"
+                                                Background="{StaticResource FhPrimary}"
+                                                CornerRadius="999"
+                                                MinWidth="16"
+                                                Height="16"
+                                                Padding="4,0"
+                                                HorizontalAlignment="Right"
+                                                VerticalAlignment="Top"
+                                                Margin="0,-5,-7,0">
+                                            <TextBlock Text="{Binding CartCountText}"
+                                                       Foreground="White"
+                                                       FontSize="9"
+                                                       FontWeight="Bold"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center" />
+                                        </Border>
+                                    </Grid>
+                                    <TextBlock Classes="navlabel" Classes.active="{Binding IsCartTab}" Text="Cart" />
+                                </StackPanel>
+                            </Button>
+
+                            <Button Grid.Column="3"
+                                    Classes="nav"
+                                    Classes.active="{Binding IsProfileTab}"
+                                   >
+                                <StackPanel Spacing="2">
+                                    <PathIcon Width="22" Height="22"
+                                              Classes.active="{Binding IsProfileTab}"
+                                              Data="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z" />
+                                    <TextBlock Classes="navlabel" Classes.active="{Binding IsProfileTab}" Text="Profile" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+
+                        <Border Grid.Row="1" Background="{StaticResource FhSurface}">
+                            <Border Width="118" Height="4"
+                                    CornerRadius="2"
+                                    Background="#E7DAD2"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Margin="0,0,0,16" />
+                        </Border>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Border>
+
+        <Border IsVisible="{Binding IsToastVisible}"
+                Background="#1E1B18"
+                CornerRadius="999"
+                Padding="16,10"
+                MaxWidth="360"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Bottom"
+                Margin="16,0,16,176"
+                BoxShadow="0 12 28 0 #33000000">
+            <TextBlock Text="{Binding ToastMessage}"
+                       Foreground="White"
+                       FontSize="12"
+                       FontWeight="SemiBold"
+                       TextWrapping="Wrap" />
+        </Border>
+    </Grid>
 </UserControl>

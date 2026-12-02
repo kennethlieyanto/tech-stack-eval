@@ -1,0 +1,47 @@
+@using Demo.ApiClient.Models
+
+@{
+    var initials = Display.Initials(Restaurant.Name);
+    var gradient = GradientFor(Restaurant.Id);
+}
+
+<a class="restaurant-card" href="@($"restaurant/{Restaurant.Id}")">
+    <div class="thumb">
+        <div class="img-fallback" style="@($"background:{gradient}")">@initials</div>
+        @if (!string.IsNullOrWhiteSpace(Restaurant.ImageUrl))
+        {
+            <img src="@Restaurant.ImageUrl" alt="" loading="lazy" onerror="this.remove()" />
+        }
+    </div>
+    <div class="restaurant-copy">
+        <h4 class="restaurant-name">@Restaurant.Name</h4>
+        <div class="restaurant-meta">
+            <span>@Restaurant.Cuisine</span>
+            <span class="dot-sep"></span>
+            <span>@Display.DeliveryEstimate(Restaurant.Id)</span>
+        </div>
+        <div class="restaurant-footer">
+            <span class="badge @(Restaurant.IsOpen ? "badge-open" : "badge-closed")">
+                @(Restaurant.IsOpen ? "Open" : "Closed")
+            </span>
+            <span class="badge badge-rating">
+                <MudIcon Icon="@Icons.Material.Filled.Star" />
+                @Display.Rating(Restaurant.Rating)
+            </span>
+            <span class="faint" style="font-size:.62rem;font-weight:600;">@Display.Distance(Restaurant.Id)</span>
+        </div>
+    </div>
+</a>
+
+@code {
+    [Parameter, EditorRequired]
+    public RestaurantDto Restaurant { get; set; } = default!;
+
+    private static string GradientFor(int id) => (id % 4) switch
+    {
+        0 => "linear-gradient(135deg,#f6b89f,#e5482f)",
+        1 => "linear-gradient(135deg,#ffd27b,#d97706)",
+        2 => "linear-gradient(135deg,#a7e3c6,#1d9a6c)",
+        _ => "linear-gradient(135deg,#c7b8ff,#6d5ce0)",
+    };
+}

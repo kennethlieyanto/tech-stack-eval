@@ -1,0 +1,221 @@
+@page "/restaurant/{Id:int}"
+@inject RestaurantApi Api
+@inject CartState Cart
+@inject NavigationManager Navigation
+@inject ISnackbar Snackbar
+
+<PageTitle>@(_restaurant is null ? "Restaurant" : _restaurant.Name) · FoodHub</PageTitle>
+
+@if (_loading)
+{
+    <div class="page">
+        <div class="skeleton skeleton-hero"></div>
+        <div class="content">
+            <div class="skeleton" style="height:130px;border-radius:22px;margin-top:-24px"></div>
+            <div class="stack" style="margin-top:18px">
+                <div class="skeleton skeleton-card"></div>
+                <div class="skeleton skeleton-card"></div>
+                <div class="skeleton skeleton-card"></div>
+            </div>
+        </div>
+    </div>
+}
+else if (_error is not null || _restaurant is null)
+{
+    <div class="page">
+        <PageHeader Title="Restaurant" BackUrl="/food" />
+        <div class="empty">
+            <span class="empty-icon"><MudIcon Icon="@Icons.Material.Filled.ErrorOutline" /></span>
+            <h3>Restaurant unavailable</h3>
+            <p>@(_error ?? "This restaurant could not be found.")</p>
+            <button type="button" class="primary-btn" @onclick="LoadAsync">Try again</button>
+        </div>
+    </div>
+}
+else
+{
+    <div class="page" style="padding-bottom:0">
+        <div class="restaurant-hero">
+            <div class="img-fallback" style="@($"background:{GradientFor(_restaurant.Id)}")">@Display.Initials(_restaurant.Name)</div>
+            <div class="hero-img">
+                @if (!string.IsNullOrWhiteSpace(_restaurant.ImageUrl))
+                {
+                    <img src="@_restaurant.ImageUrl" alt="" onerror="this.remove()" />
+                }
+            </div>
+            <div class="hero-shade"></div>
+
+            <div class="hero-actions">
+                <button type="button" class="round-btn" aria-label="Back" @onclick="@(() => Navigation.NavigateTo("food"))">
+                    <MudIcon Icon="@Icons.Material.Filled.ArrowBack" />
+                </button>
+                <button type="button" class="round-btn" aria-label="Cart" @onclick="@(() => Navigation.NavigateTo("cart"))">
+                    <MudBadge Content="@Cart.TotalItems" Color="Color.Primary" Overlap="true" Visible="@(Cart.TotalItems > 0)">
+                        <MudIcon Icon="@Icons.Material.Filled.ShoppingBag" />
+                    </MudBadge>
+                </button>
+            </div>
+
+            <div class="hero-badge">
+                <span class="badge @(_restaurant.IsOpen ? "badge-open" : "badge-closed")">
+                    @(_restaurant.IsOpen ? "Open now" : "Closed")
+                </span>
+                <span>@Display.DeliveryEstimate(_restaurant.Id) · @Display.Distance(_restaurant.Id)</span>
+            </div>
+        </div>
+
+        <div class="restaurant-info">
+            <h1>@_restaurant.Name</h1>
+            <p class="description">@_restaurant.Description</p>
+            <div class="info-row">
+                <span class="badge badge-rating">
+                    <MudIcon Icon="@Icons.Material.Filled.Star" />
+                    @Display.Rating(_restaurant.Rating)
+                </span>
+                <span class="badge badge-soft">@_restaurant.Cuisine</span>
+                <span class="faint" style="font-size:.66rem">@_restaurant.MenuItems.Count menu items</span>
+            </div>
+            <div class="info-row" style="color:var(--fh-muted);font-size:.7rem">
+                <MudIcon Icon="@Icons.Material.Filled.LocationOn" Style="font-size:14px" />
+                <span>@_restaurant.Address</span>
+            </div>
+            @if (!_restaurant.IsOpen)
+            {
+                <MudAlert Severity="Severity.Warning" Dense="true" Class="mt-3" Style="border-radius:12px;font-size:.75rem">
+                    This restaurant is currently closed. You can browse the menu, but ordering is paused.
+                </MudAlert>
+            }
+        </div>
+
+        <div class="filter-row" style="margin-top:14px">
+            @foreach (var category in Categories)
+            {
+                <button type="button"
+                        class="filter-chip @(_category == category ? "active" : null)"
+                        @onclick="@(() => _category = category)">
+                    @category
+                </button>
+            }
+        </div>
+
+        <div class="menu-list">
+            @foreach (var item in VisibleMenu)
+            {
+                <article class="menu-card">
+                    <div class="thumb">
+                        <div class="img-fallback" style="@($"background:{GradientFor(item.Id)}")">@Display.Initials(item.Name)</div>
+                        @if (!string.IsNullOrWhiteSpace(item.ImageUrl))
+                        {
+                            <img src="@item.ImageUrl" alt="" loading="lazy" onerror="this.remove()" />
+                        }
+                    </div>
+                    <div class="menu-copy">
+                        <h4>@item.Name</h4>
+                        <p>@item.Description</p>
+                        <span class="menu-price">@Display.Money(item.Price)</span>
+                    </div>
+                    @if (item.IsAvailable && _restaurant.IsOpen)
+                    {
+                        <button type="button" class="add-btn" aria-label="Add @item.Name" @onclick="@(() => AddItem(item))">
+                            <MudIcon Icon="@Icons.Material.Filled.Add" Style="font-size:20px" />
+                        </button>
+                    }
+                    else
+                    {
+                        <span class="sold-out">@(item.IsAvailable ? "Closed" : "Sold out")</span>
+                    }
+                </article>
+            }
+        </div>
+
+        @if (!Cart.IsEmpty)
+        {
+            <div class="cart-cta-wrap">
+                <button type="button" class="cart-cta" @onclick="@(() => Navigation.NavigateTo("cart"))">
+                    <span>@Cart.TotalItems item@(Cart.TotalItems == 1 ? "" : "s") · @Display.Money(Cart.Subtotal)</span>
+                    <span style="display:flex;align-items:center;gap:6px">
+                        View cart
+                        <MudIcon Icon="@Icons.Material.Filled.ArrowForward" Style="font-size:18px" />
+                    </span>
+                </button>
+            </div>
+        }
+        else
+        {
+            <div style="height:14px"></div>
+        }
+    </div>
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private RestaurantDetailDto? _restaurant;
+    private bool _loading = true;
+    private string? _error;
+    private string _category = "All";
+
+    private List<string> Categories =>
+        _restaurant is null
+            ? []
+            : ["All", .. _restaurant.MenuItems.Select(item => item.Category).Distinct().OrderBy(item => item)];
+
+    private IEnumerable<MenuItemDto> VisibleMenu =>
+        _restaurant is null
+            ? []
+            : _category == "All"
+                ? _restaurant.MenuItems
+                : _restaurant.MenuItems.Where(item => item.Category == _category);
+
+    protected override async Task OnParametersSetAsync() => await LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        _error = null;
+        StateHasChanged();
+
+        try
+        {
+            _restaurant = await Api.GetRestaurantAsync(Id);
+            if (_restaurant is null)
+            {
+                _error = $"Restaurant {Id} was not found.";
+            }
+        }
+        catch (Exception ex) when (ex is HttpRequestException or ApiException or TaskCanceledException)
+        {
+            _error = ex is ApiException ? ex.Message : "Check that Demo.Api is running on port 5231.";
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private void AddItem(MenuItemDto item)
+    {
+        if (_restaurant is null)
+        {
+            return;
+        }
+
+        if (!Cart.BelongsTo(_restaurant.Id))
+        {
+            Cart.Clear();
+            Snackbar.Add($"Started a new cart at {_restaurant.Name}.", Severity.Info);
+        }
+
+        Cart.Add(_restaurant, item);
+        Snackbar.Add($"{item.Name} added to cart.", Severity.Success);
+    }
+
+    private static string GradientFor(int id) => (id % 4) switch
+    {
+        0 => "linear-gradient(135deg,#f6b89f,#e5482f)",
+        1 => "linear-gradient(135deg,#ffd27b,#d97706)",
+        2 => "linear-gradient(135deg,#a7e3c6,#1d9a6c)",
+        _ => "linear-gradient(135deg,#c7b8ff,#6d5ce0)",
+    };
+}

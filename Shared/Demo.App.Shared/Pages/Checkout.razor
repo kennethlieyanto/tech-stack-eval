@@ -1,0 +1,145 @@
+@page "/checkout"
+@inject CartState Cart
+@inject RestaurantApi Api
+@inject NavigationManager Navigation
+@inject ISnackbar Snackbar
+
+<PageTitle>Checkout · FoodHub</PageTitle>
+
+<div class="page">
+    <PageHeader Title="Checkout"
+                Subtitle="@Cart.RestaurantName"
+                BackUrl="cart" />
+
+    @if (Cart.IsEmpty)
+    {
+        <div class="empty">
+            <span class="empty-icon"><MudIcon Icon="@Icons.Material.Filled.ShoppingBag" Style="font-size:34px" /></span>
+            <h3>Nothing to check out</h3>
+            <p>Your cart is empty. Pick a restaurant and add a few dishes first.</p>
+            <button type="button" class="primary-btn" @onclick="@(() => Navigation.NavigateTo("food"))">Browse restaurants</button>
+        </div>
+    }
+    else
+    {
+        <div class="content stack">
+            @if (_error is not null)
+            {
+                <MudAlert Severity="Severity.Error" Dense="true" Style="border-radius:14px;font-size:.78rem">@_error</MudAlert>
+            }
+
+            <section>
+                <h2 class="section-title" style="margin-bottom:10px">Order details</h2>
+                <div class="form-stack">
+                    <div>
+                        <label class="field-label" for="customer-name">Your name</label>
+                        <MudTextField @bind-Value="_customerName"
+                                      id="customer-name"
+                                      Placeholder="Who is this order for?"
+                                      Variant="Variant.Outlined"
+                                      Margin="Margin.Dense"
+                                      Immediate="true"
+                                      Error="@_nameError"
+                                      ErrorText="@(_nameError ? "Please tell us your name." : null)" />
+                    </div>
+                    <div>
+                        <label class="field-label" for="table-number">Table number <span class="faint">(optional)</span></label>
+                        <MudNumericField @bind-Value="_tableNumber"
+                                         id="table-number"
+                                         Placeholder="e.g. 4"
+                                         Variant="Variant.Outlined"
+                                         Margin="Margin.Dense"
+                                         Min="1"
+                                         HideSpinButtons="true" />
+                    </div>
+                    <div>
+                        <label class="field-label" for="notes">Notes <span class="faint">(optional)</span></label>
+                        <MudTextField @bind-Value="_notes"
+                                      id="notes"
+                                      Placeholder="Allergies, no onions, extra spicy..."
+                                      Variant="Variant.Outlined"
+                                      Margin="Margin.Dense"
+                                      Lines="3"
+                                      Immediate="true" />
+                    </div>
+                </div>
+            </section>
+
+            <section class="surface-card">
+                <div class="row-between" style="margin-bottom:8px">
+                    <h2 class="section-title">Your order</h2>
+                    <span class="badge badge-soft">@Cart.RestaurantName</span>
+                </div>
+                @foreach (var line in Cart.Lines)
+                {
+                    <div class="summary-row">
+                        <span>@line.Quantity × @line.MenuItem.Name</span>
+                        <span>@Display.Money(line.LineTotal)</span>
+                    </div>
+                }
+                <div class="divider"></div>
+                <div class="summary-row total">
+                    <span>Total</span>
+                    <span>@Display.Money(Cart.Subtotal)</span>
+                </div>
+            </section>
+
+            <button type="button" class="primary-btn" disabled="@_placing" @onclick="PlaceOrderAsync">
+                @(_placing ? "Placing your order..." : $"Place order · {Display.Money(Cart.Subtotal)}")
+            </button>
+            <p class="faint" style="text-align:center;font-size:.66rem;margin:0">
+                This is a demo checkout. No payment will be taken.
+            </p>
+        </div>
+    }
+</div>
+
+@code {
+    private string _customerName = "FoodHub Guest";
+    private int? _tableNumber;
+    private string? _notes;
+    private bool _placing;
+    private bool _nameError;
+    private string? _error;
+
+    private async Task PlaceOrderAsync()
+    {
+        if (Cart.IsEmpty || Cart.RestaurantId is null)
+        {
+            _error = "Your cart is empty.";
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(_customerName))
+        {
+            _nameError = true;
+            return;
+        }
+
+        _nameError = false;
+        _error = null;
+        _placing = true;
+
+        try
+        {
+            var order = await Api.CreateOrderAsync(new CreateOrderRequest(
+                Cart.RestaurantId.Value,
+                _customerName.Trim(),
+                _tableNumber,
+                string.IsNullOrWhiteSpace(_notes) ? null : _notes.Trim(),
+                Cart.Lines.Select(line => new CreateOrderItemRequest(line.MenuItem.Id, line.Quantity)).ToList()));
+
+            Cart.Clear();
+            Snackbar.Add("Order placed. The kitchen has been notified.", Severity.Success);
+            Navigation.NavigateTo($"orders/{order.Id}");
+        }
+        catch (Exception ex) when (ex is HttpRequestException or ApiException or TaskCanceledException)
+        {
+            _error = ex is ApiException ? ex.Message : "Could not reach the kitchen. Check the API and try again.";
+        }
+        finally
+        {
+            _placing = false;
+        }
+    }
+}

@@ -1,0 +1,221 @@
+@page "/"
+@inject RestaurantApi Api
+@inject NavigationManager Navigation
+@inject ISnackbar Snackbar
+
+<PageTitle>FoodHub · Every craving, one tap</PageTitle>
+
+<div class="page">
+    <header class="home-hero">
+        <div class="hero-top">
+            <div class="location">
+                <span class="location-icon">
+                    <MudIcon Icon="@Icons.Material.Filled.LocationOn" />
+                </span>
+                <div class="location-copy">
+                    <div class="location-label">Deliver to</div>
+                    <div class="location-value">
+                        Home · Kemang
+                        <MudIcon Icon="@Icons.Material.Filled.KeyboardArrowDown" Style="font-size:18px" />
+                    </div>
+                </div>
+            </div>
+            <button type="button" class="avatar" @onclick="ShowNotifications">FH</button>
+        </div>
+
+        <h1 class="hero-greeting">
+            @Greeting
+            <span>What are you craving today?</span>
+        </h1>
+
+        <button type="button" class="search-pill" @onclick="@(() => Navigation.NavigateTo("food"))">
+            <MudIcon Icon="@Icons.Material.Filled.Search" />
+            <span>Search restaurants, dishes, cuisines...</span>
+        </button>
+    </header>
+
+    <div class="content">
+        <div class="service-grid">
+            @foreach (var service in Services)
+            {
+                <button type="button" class="service-tile" @onclick="@(() => SelectService(service))">
+                    <span class="service-icon" style="@($"background:{service.Color}")">
+                        <MudIcon Icon="@service.Icon" />
+                        @if (service.Soon)
+                        {
+                            <span class="service-soon">Soon</span>
+                        }
+                    </span>
+                    <span>@service.Name</span>
+                </button>
+            }
+        </div>
+
+        <div class="promo-card">
+            <span class="promo-kicker">
+                <MudIcon Icon="@Icons.Material.Filled.LocalFireDepartment" Style="font-size:13px" />
+                Today only
+            </span>
+            <h2 class="promo-title">50% off your first FoodHub order</h2>
+            <p class="promo-text">Fresh from the kitchen to your door. No minimum spend, just good food.</p>
+            <button type="button" class="promo-cta" @onclick="@(() => Navigation.NavigateTo("food"))">Order now</button>
+        </div>
+
+        @if (_loading)
+        {
+            <div class="section-head">
+                <h2 class="section-title">Popular near you</h2>
+            </div>
+            <div class="popular-row">
+                <div class="skeleton" style="flex:0 0 172px;height:172px;border-radius:20px"></div>
+                <div class="skeleton" style="flex:0 0 172px;height:172px;border-radius:20px"></div>
+            </div>
+            <div class="section-head">
+                <h2 class="section-title">All restaurants</h2>
+            </div>
+            <div class="stack">
+                <div class="skeleton skeleton-card"></div>
+                <div class="skeleton skeleton-card"></div>
+            </div>
+        }
+        else if (_error is not null)
+        {
+            <div class="surface-card" style="margin-top:22px">
+                <div class="empty" style="padding:20px 8px">
+                    <span class="empty-icon"><MudIcon Icon="@Icons.Material.Filled.WifiOff" /></span>
+                    <h3>Could not reach the kitchen</h3>
+                    <p>@_error</p>
+                    <button type="button" class="primary-btn" @onclick="LoadAsync">Try again</button>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="section-head">
+                <div>
+                    <h2 class="section-title">Popular near you</h2>
+                    <p class="section-sub">Handpicked by FoodHub</p>
+                </div>
+                <button type="button" class="section-link" @onclick="@(() => Navigation.NavigateTo("food"))">See all</button>
+            </div>
+
+            <div class="popular-row">
+                @foreach (var restaurant in _restaurants.Take(4))
+                {
+                    <a class="popular-card" href="@($"restaurant/{restaurant.Id}")">
+                        <div class="popular-thumb">
+                            <div class="img-fallback" style="@($"background:{GradientFor(restaurant.Id)}")">
+                                @Display.Initials(restaurant.Name)
+                            </div>
+                            @if (!string.IsNullOrWhiteSpace(restaurant.ImageUrl))
+                            {
+                                <img src="@restaurant.ImageUrl" alt="" loading="lazy" onerror="this.remove()" />
+                            }
+                            <span class="badge @(restaurant.IsOpen ? "badge-open" : "badge-closed")"
+                                  style="position:absolute;top:9px;left:9px;box-shadow:0 2px 8px rgba(0,0,0,.12)">
+                                @(restaurant.IsOpen ? "Open" : "Closed")
+                            </span>
+                        </div>
+                        <div class="popular-body">
+                            <h4>@restaurant.Name</h4>
+                            <p>@restaurant.Cuisine · ★ @Display.Rating(restaurant.Rating)</p>
+                        </div>
+                    </a>
+                }
+            </div>
+
+            <div class="section-head">
+                <div>
+                    <h2 class="section-title">All restaurants</h2>
+                    <p class="section-sub">@_restaurants.Count places ready to serve you</p>
+                </div>
+            </div>
+
+            <div class="stack">
+                @foreach (var restaurant in _restaurants)
+                {
+                    <RestaurantCard Restaurant="restaurant" />
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private IReadOnlyList<RestaurantDto> _restaurants = [];
+    private bool _loading = true;
+    private string? _error;
+
+    private static readonly ServiceTile[] Services =
+    [
+        new("Food", Icons.Material.Filled.Restaurant, "#e5482f", Active: true, Soon: false),
+        new("Ride", Icons.Material.Filled.TwoWheeler, "#1d9a6c", Active: false, Soon: true),
+        new("Car", Icons.Material.Filled.DirectionsCar, "#3578e5", Active: false, Soon: true),
+        new("Send", Icons.Material.Filled.LocalShipping, "#8a5c00", Active: false, Soon: true),
+        new("Groceries", Icons.Material.Filled.ShoppingBasket, "#7a4fd0", Active: false, Soon: true),
+        new("Pharmacy", Icons.Material.Filled.LocalPharmacy, "#d64545", Active: false, Soon: true),
+        new("Spa", Icons.Material.Filled.Spa, "#c04a8e", Active: false, Soon: true),
+        new("Bills", Icons.Material.Filled.ReceiptLong, "#3c7a74", Active: false, Soon: true),
+    ];
+
+    private static string Greeting
+    {
+        get
+        {
+            var hour = DateTime.Now.Hour;
+            return hour switch
+            {
+                < 11 => "Good morning",
+                < 15 => "Good afternoon",
+                < 19 => "Good evening",
+                _ => "Good night",
+            };
+        }
+    }
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        _error = null;
+        StateHasChanged();
+
+        try
+        {
+            _restaurants = await Api.GetRestaurantsAsync();
+        }
+        catch (Exception ex) when (ex is HttpRequestException or ApiException or TaskCanceledException)
+        {
+            _error = ex is ApiException ? ex.Message : "Check that Demo.Api is running on port 5231.";
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private void SelectService(ServiceTile service)
+    {
+        if (service.Active)
+        {
+            Navigation.NavigateTo("food");
+            return;
+        }
+
+        Snackbar.Add($"{service.Name} is coming soon to FoodHub.", Severity.Normal);
+    }
+
+    private void ShowNotifications() =>
+        Snackbar.Add("You are all caught up. No new notifications.", Severity.Info);
+
+    private static string GradientFor(int id) => (id % 4) switch
+    {
+        0 => "linear-gradient(135deg,#f6b89f,#e5482f)",
+        1 => "linear-gradient(135deg,#ffd27b,#d97706)",
+        2 => "linear-gradient(135deg,#a7e3c6,#1d9a6c)",
+        _ => "linear-gradient(135deg,#c7b8ff,#6d5ce0)",
+    };
+
+    private sealed record ServiceTile(string Name, string Icon, string Color, bool Active, bool Soon);
+}
