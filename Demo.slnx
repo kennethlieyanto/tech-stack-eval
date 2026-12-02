@@ -2,6 +2,7 @@
   <Folder Name="/Backend/">
     <Project Path="Demo.Api/Demo.Api.csproj" />
     <Project Path="Demo.Data/Demo.Data.csproj" />
+    <Project Path="Demo.Seeder/Demo.Seeder.csproj" />
   </Folder>
   <Folder Name="/Blazor/">
     <Project Path="BlazorServer/BlazorServer.csproj" />

@@ -3,13 +3,7 @@ using Demo.Data;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 
-// Custom options are handled below and kept out of host configuration parsing.
-var seedOnly = args.Any(arg => string.Equals(arg, "--seed", StringComparison.OrdinalIgnoreCase));
-var hostArgs = args
-    .Where(arg => !string.Equals(arg, "--seed", StringComparison.OrdinalIgnoreCase))
-    .ToArray();
-
-var builder = WebApplication.CreateBuilder(hostArgs);
+var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApi();
 
@@ -28,29 +22,6 @@ builder.Services.AddCors(options =>
         .AllowAnyMethod()));
 
 var app = builder.Build();
-
-if (seedOnly)
-{
-    await using var scope = app.Services.CreateAsyncScope();
-    var db = scope.ServiceProvider.GetRequiredService<DemoDbContext>();
-
-    var pendingMigrations = (await db.Database.GetPendingMigrationsAsync()).ToList();
-    if (pendingMigrations.Count > 0)
-    {
-        Console.Error.WriteLine(
-            $"{pendingMigrations.Count} migration(s) are pending. " +
-            "Run 'dotnet ef database update --project Demo.Data' first.");
-        Environment.ExitCode = 1;
-        return;
-    }
-
-    var seeded = await DemoDbSeeder.SeedAsync(db);
-    Console.WriteLine(seeded
-        ? "Demo data seeded."
-        : "Demo data already present; nothing to do.");
-
-    return;
-}
 
 if (app.Environment.IsDevelopment())
 {

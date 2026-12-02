@@ -9,13 +9,9 @@ namespace Demo.Data;
 /// </summary>
 public class DemoDbContextFactory : IDesignTimeDbContextFactory<DemoDbContext>
 {
-    private const string DefaultConnectionString =
-        "Server=localhost;Port=3306;Database=demo_api;User ID=demo;Password=demo";
-
     public DemoDbContext CreateDbContext(string[] args)
     {
-        var connectionString =
-            Environment.GetEnvironmentVariable("ConnectionStrings__DemoDb") ?? DefaultConnectionString;
+        var connectionString = DemoDbConnection.Resolve();
 
         var options = new DbContextOptionsBuilder<DemoDbContext>()
             .UseMySql(connectionString, new MariaDbServerVersion(new Version(11, 4, 0)))
