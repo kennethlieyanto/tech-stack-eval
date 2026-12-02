@@ -1,0 +1,15 @@
+<Project>
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)..'))" />
+
+  <PropertyGroup>
+    <!-- These projects are named after the Avalonia NuGet packages they consume
+         (Avalonia, Avalonia.Browser, Avalonia.Desktop, ...), so their default
+         package id and assembly name are identical to those of the referenced
+         packages. NuGet then resolves "PackageReference Include=\"Avalonia.Browser\""
+         back to the project itself (NU1108: cycle detected), and the WebAssembly
+         bundler sees two assemblies with the same name. Prefixing both with the
+         demo namespace keeps the namespaces (Demo.Avalonia*) and fixes the clash. -->
+    <PackageId>Demo.$(MSBuildProjectName)</PackageId>
+    <AssemblyName>Demo.$(MSBuildProjectName)</AssemblyName>
+  </PropertyGroup>
+</Project>
