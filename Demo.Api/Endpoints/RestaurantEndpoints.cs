@@ -9,7 +9,7 @@ public static class RestaurantEndpoints
 {
     public static IEndpointRouteBuilder MapRestaurantEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/api/restaurants").WithTags("Restaurants");
+        var group = app.MapGroup("/restaurants").WithTags("Restaurants");
 
         group.MapGet("/", async (DemoDbContext db, CancellationToken cancellationToken) =>
         {
@@ -59,7 +59,7 @@ public static class RestaurantEndpoints
             db.Restaurants.Add(restaurant);
             await db.SaveChangesAsync(cancellationToken);
 
-            return Results.Created($"/api/restaurants/{restaurant.Id}", restaurant.ToDetailDto());
+            return Results.Created($"/restaurants/{restaurant.Id}", restaurant.ToDetailDto());
         })
         .WithName("CreateRestaurant");
 

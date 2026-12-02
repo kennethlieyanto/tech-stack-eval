@@ -50,12 +50,12 @@ Avalonia reads `FOODHUB_API_URL` and falls back to the same localhost URL.
 
 - **Home** — FoodHub coral gradient hero, location, search,
   8-service grid, promo banner, popular carousel and nearby restaurant list.
-- **Food** — search + open-now/top-rated filters over `GET /api/restaurants`.
+- **Food** — search + open-now/top-rated filters over `GET /restaurants`.
 - **Restaurant** — hero image, rating, open/closed state, category chips,
   menu, add-to-cart, per-restaurant cart guard.
 - **Cart** — quantities, line totals, empty state.
-- **Checkout** — customer name, table number, notes → `POST /api/orders`.
-- **Orders** — active/past filters over `GET /api/orders`.
+- **Checkout** — customer name, table number, notes → `POST /orders`.
+- **Orders** — active/past filters over `GET /orders`.
 - **Order detail** — status timeline, items, totals, notes.
 - **Profile** — dummy account, live order count, and inert account/support
   rows that show a toast.
@@ -77,3 +77,28 @@ Avalonia/Avalonia                    native Avalonia UI, view models and API cli
 
 `Demo.Api` already exposes everything the UI needs; no API changes were required.
 CORS is open for the demo clients.
+
+## Preview deployment
+
+The demo is deployed on the internal Kubernetes cluster at
+<https://mobile-eval.suryapamenang.com>:
+
+| Path | Client |
+| --- | --- |
+| `/blazor-server/` | Blazor Server |
+| `/blazor-wasm/` | Blazor WASM PWA |
+| `/blazor-auto/` | Blazor Auto |
+| `/avalonia/` | Avalonia Browser |
+| `/api/` | `Demo.Api` |
+
+The API serves root paths (`/restaurants`, `/orders`); the gateway exposes them
+under `/api` and strips the prefix. Browser clients use
+`ApiBaseUrl=https://mobile-eval.suryapamenang.com/api/`, while the server-side
+Blazor hosts call the cluster-local `http://demo-api` directly. Local
+development still uses `http://localhost:5231`.
+
+Pushing to `main` runs CI and publishes `sha-<short>` images to GHCR but does not
+deploy. Run the `Deploy mobile-eval` workflow to promote the latest successful
+`main` build into `kennethl-sp/kubernetes-gitops`; ArgoCD then syncs the preview
+environment. The workflow always targets `main`, regardless of the branch
+selected in the Actions UI.

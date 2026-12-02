@@ -9,7 +9,7 @@ public static class MenuItemEndpoints
 {
     public static IEndpointRouteBuilder MapMenuItemEndpoints(this IEndpointRouteBuilder app)
     {
-        var restaurantMenu = app.MapGroup("/api/restaurants/{restaurantId:int}/menu").WithTags("Menu");
+        var restaurantMenu = app.MapGroup("/restaurants/{restaurantId:int}/menu").WithTags("Menu");
 
         restaurantMenu.MapGet("/", async (int restaurantId, DemoDbContext db, CancellationToken cancellationToken) =>
         {
@@ -56,11 +56,11 @@ public static class MenuItemEndpoints
             db.MenuItems.Add(menuItem);
             await db.SaveChangesAsync(cancellationToken);
 
-            return Results.Created($"/api/menu-items/{menuItem.Id}", menuItem.ToDto());
+            return Results.Created($"/menu-items/{menuItem.Id}", menuItem.ToDto());
         })
         .WithName("CreateMenuItem");
 
-        var menuItems = app.MapGroup("/api/menu-items").WithTags("Menu");
+        var menuItems = app.MapGroup("/menu-items").WithTags("Menu");
 
         menuItems.MapPut("/{id:int}", async (int id, MenuItemRequest request, DemoDbContext db, CancellationToken cancellationToken) =>
         {

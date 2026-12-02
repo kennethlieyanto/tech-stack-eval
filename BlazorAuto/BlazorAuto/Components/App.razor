@@ -1,11 +1,13 @@
-﻿<!DOCTYPE html>
+﻿@using Microsoft.Extensions.Configuration
+@inject IConfiguration Configuration
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#e5482f" />
-    <base href="/" />
+    <base href="@BaseHref" />
     <title>FoodHub</title>
     <ResourcePreloader />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -28,3 +30,7 @@
 </body>
 
 </html>
+
+@code {
+    private string BaseHref => (Configuration["AppBasePath"] ?? "/").TrimEnd('/') + "/";
+}

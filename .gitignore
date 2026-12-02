@@ -6,6 +6,9 @@
 # dotenv files
 .env
 
+# Local deploy credentials. Never commit these.
+.gitops-token
+
 # User-specific files
 *.rsuser
 *.suo

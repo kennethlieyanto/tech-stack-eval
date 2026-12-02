@@ -1,0 +1,197 @@
+name: Deploy mobile-eval
+
+# Always deploys the latest successful build of main. The branch selected in
+# the Actions UI is ignored: the app repo is checked out at main and the
+# promotion is restricted to commits that are already on main.
+#
+# This workflow does not build images. CI builds and pushes them on every push
+# to main; this workflow only bumps the image tags in kubernetes-gitops so
+# ArgoCD can sync the preview environment.
+
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: "Commit on main to deploy (default: current main HEAD)"
+        required: false
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+  packages: read
+
+concurrency:
+  group: mobile-eval-deploy
+  cancel-in-progress: false
+
+env:
+  GITOPS_REPO: kennethl-sp/kubernetes-gitops
+  GITOPS_BRANCH: main
+  IMAGE_PREFIX: ghcr.io/${{ github.repository }}
+  HOST: mobile-eval.suryapamenang.com
+
+jobs:
+  resolve:
+    name: Resolve main commit
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.target.outputs.sha }}
+      short: ${{ steps.target.outputs.short }}
+      run_url: ${{ steps.ci.outputs.run_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Resolve target commit
+        id: target
+        env:
+          REQUESTED_SHA: ${{ inputs.sha }}
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          sha="${REQUESTED_SHA:-$(git rev-parse origin/main)}"
+          sha="$(git rev-parse "${sha}^{commit}")"
+          if ! git merge-base --is-ancestor "$sha" origin/main; then
+            echo "::error::${sha} is not on main; only main commits can be deployed."
+            exit 1
+          fi
+          echo "sha=${sha}" >> "$GITHUB_OUTPUT"
+          echo "short=${sha::7}" >> "$GITHUB_OUTPUT"
+          echo "Deploying main@${sha::7} (${sha})"
+
+      - name: Find successful CI run
+        id: ci
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          SHA: ${{ steps.target.outputs.sha }}
+        run: |
+          set -euo pipefail
+          run_id="$(gh run list \
+            --workflow=ci.yaml \
+            --commit="$SHA" \
+            --event=push \
+            --status=success \
+            --limit=1 \
+            --json databaseId \
+            --jq '.[0].databaseId // empty')"
+          if [ -z "$run_id" ]; then
+            echo "::error::No successful CI push run for main@${SHA::7}. Push to main and wait for CI, or pass an older main SHA."
+            exit 1
+          fi
+          run_url="$(gh run view "$run_id" --json url --jq '.url')"
+          echo "run_url=${run_url}" >> "$GITHUB_OUTPUT"
+          echo "Using CI run ${run_url}"
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Verify images exist
+        env:
+          SHORT: ${{ steps.target.outputs.short }}
+        run: |
+          set -euo pipefail
+          for name in api blazor-server blazor-auto blazor-wasm avalonia-browser; do
+            image="${IMAGE_PREFIX}/${name}:sha-${SHORT}"
+            if ! docker manifest inspect "$image" >/dev/null 2>&1; then
+              echo "::error::Missing image ${image}"
+              exit 1
+            fi
+            echo "found ${image}"
+          done
+
+  promote:
+    name: Bump GitOps image tags
+    needs: resolve
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout kubernetes-gitops
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.GITOPS_REPO }}
+          ref: ${{ env.GITOPS_BRANCH }}
+          token: ${{ secrets.GITOPS_TOKEN }}
+          path: gitops
+
+      - name: Update image tags
+        env:
+          SHORT: ${{ needs.resolve.outputs.short }}
+        run: |
+          set -euo pipefail
+          cd gitops
+
+          apply_images() {
+            local short="$1"
+
+            # The API deployment has both a migration initContainer and the API
+            # container on the same image, so update every matching image line.
+            sed -i -E \
+              "s|^([[:space:]]*image: ghcr.io/[^:]+/api:).*|\1sha-${short}|" \
+              workloads/mobile-eval/api/deployment.yaml
+
+            for app in blazor-server blazor-auto blazor-wasm avalonia-browser; do
+              sed -i -E \
+                "s|^([[:space:]]*image: ghcr.io/[^:]+/${app}:).*|\1sha-${short}|" \
+                "workloads/mobile-eval/${app}/deployment.yaml"
+            done
+          }
+
+          apply_images "$SHORT"
+          git add workloads/mobile-eval
+          if git diff --cached --quiet; then
+            echo "Already at sha-${SHORT}; nothing to promote."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(mobile-eval): deploy sha-${SHORT} [skip ci]"
+
+          # Another promotion may race us. Restart from the fresh main tip and
+          # re-apply the tags instead of merging.
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "Push rejected (attempt ${attempt}); retrying from origin/main"
+            git fetch origin main
+            git reset --hard origin/main
+            apply_images "$SHORT"
+            git add workloads/mobile-eval
+            if git diff --cached --quiet; then
+              echo "Already at sha-${SHORT}; nothing to promote."
+              exit 0
+            fi
+            git commit -m "chore(mobile-eval): deploy sha-${SHORT} [skip ci]"
+          done
+
+          echo "::error::Could not push the GitOps tag bump after 3 attempts"
+          exit 1
+
+      - name: Summary
+        env:
+          SHORT: ${{ needs.resolve.outputs.short }}
+          SHA: ${{ needs.resolve.outputs.sha }}
+          RUN_URL: ${{ needs.resolve.outputs.run_url }}
+        run: |
+          {
+            echo "### mobile-eval"
+            echo
+            echo "- commit: \`${SHA}\` (\`sha-${SHORT}\`)"
+            echo "- CI run: ${RUN_URL}"
+            echo "- ArgoCD app: \`mobile-eval\`"
+            echo
+            echo "| App | URL |"
+            echo "| --- | --- |"
+            echo "| Blazor Server | https://${HOST}/blazor-server/ |"
+            echo "| Blazor WASM PWA | https://${HOST}/blazor-wasm/ |"
+            echo "| Blazor Auto | https://${HOST}/blazor-auto/ |"
+            echo "| Avalonia Browser | https://${HOST}/avalonia/ |"
+            echo "| API | https://${HOST}/api/ |"
+          } >> "$GITHUB_STEP_SUMMARY"

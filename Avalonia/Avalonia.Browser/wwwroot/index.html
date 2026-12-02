@@ -4,7 +4,11 @@
 <head>
     <title>FoodHub · Avalonia</title>
     <meta charset="UTF-8">
+    <base href="/">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <script>
+        globalThis.foodhubOrigin = () => globalThis.location.origin;
+    </script>
     <meta name="theme-color" content="#e5482f">
     <meta name="description" content="FoodHub — a mobile-first restaurant demo built with Avalonia.">
     <link rel="preload" id="webassembly">

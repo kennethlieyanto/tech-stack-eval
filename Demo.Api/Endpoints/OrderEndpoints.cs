@@ -9,7 +9,7 @@ public static class OrderEndpoints
 {
     public static IEndpointRouteBuilder MapOrderEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/api/orders").WithTags("Orders");
+        var group = app.MapGroup("/orders").WithTags("Orders");
 
         group.MapGet("/", async (
             DemoDbContext db,
@@ -147,7 +147,7 @@ public static class OrderEndpoints
                 .Include(item => item.Items)
                 .FirstAsync(item => item.Id == order.Id, cancellationToken);
 
-            return Results.Created($"/api/orders/{order.Id}", created.ToDto());
+            return Results.Created($"/orders/{order.Id}", created.ToDto());
         })
         .WithName("CreateOrder");
 

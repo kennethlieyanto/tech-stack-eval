@@ -6,15 +6,15 @@ Accept: application/json
 ###
 # Restaurants
 
-GET {{Demo.Api_HostAddress}}/api/restaurants
+GET {{Demo.Api_HostAddress}}/restaurants
 Accept: application/json
 
 ###
-GET {{Demo.Api_HostAddress}}/api/restaurants/1
+GET {{Demo.Api_HostAddress}}/restaurants/1
 Accept: application/json
 
 ###
-POST {{Demo.Api_HostAddress}}/api/restaurants
+POST {{Demo.Api_HostAddress}}/restaurants
 Content-Type: application/json
 
 {
@@ -29,7 +29,7 @@ Content-Type: application/json
 }
 
 ###
-PUT {{Demo.Api_HostAddress}}/api/restaurants/1
+PUT {{Demo.Api_HostAddress}}/restaurants/1
 Content-Type: application/json
 
 {
@@ -46,11 +46,11 @@ Content-Type: application/json
 ###
 # Menu
 
-GET {{Demo.Api_HostAddress}}/api/restaurants/1/menu
+GET {{Demo.Api_HostAddress}}/restaurants/1/menu
 Accept: application/json
 
 ###
-POST {{Demo.Api_HostAddress}}/api/restaurants/1/menu
+POST {{Demo.Api_HostAddress}}/restaurants/1/menu
 Content-Type: application/json
 
 {
@@ -63,7 +63,7 @@ Content-Type: application/json
 }
 
 ###
-PUT {{Demo.Api_HostAddress}}/api/menu-items/1
+PUT {{Demo.Api_HostAddress}}/menu-items/1
 Content-Type: application/json
 
 {
@@ -76,20 +76,20 @@ Content-Type: application/json
 }
 
 ###
-DELETE {{Demo.Api_HostAddress}}/api/menu-items/6
+DELETE {{Demo.Api_HostAddress}}/menu-items/6
 
 ###
 # Orders
 
-GET {{Demo.Api_HostAddress}}/api/orders
+GET {{Demo.Api_HostAddress}}/orders
 Accept: application/json
 
 ###
-GET {{Demo.Api_HostAddress}}/api/orders?restaurantId=1&status=Preparing
+GET {{Demo.Api_HostAddress}}/orders?restaurantId=1&status=Preparing
 Accept: application/json
 
 ###
-POST {{Demo.Api_HostAddress}}/api/orders
+POST {{Demo.Api_HostAddress}}/orders
 Content-Type: application/json
 
 {
@@ -104,7 +104,7 @@ Content-Type: application/json
 }
 
 ###
-PATCH {{Demo.Api_HostAddress}}/api/orders/1/status
+PATCH {{Demo.Api_HostAddress}}/orders/1/status
 Content-Type: application/json
 
 {
@@ -112,7 +112,7 @@ Content-Type: application/json
 }
 
 ###
-DELETE {{Demo.Api_HostAddress}}/api/orders/1
+DELETE {{Demo.Api_HostAddress}}/orders/1
 
 ###
-DELETE {{Demo.Api_HostAddress}}/api/restaurants/3
+DELETE {{Demo.Api_HostAddress}}/restaurants/3

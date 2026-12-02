@@ -14,13 +14,13 @@ public sealed class RestaurantApi(HttpClient http)
 
     public async Task<IReadOnlyList<RestaurantDto>> GetRestaurantsAsync(CancellationToken cancellationToken = default)
     {
-        return await http.GetFromJsonAsync<List<RestaurantDto>>("api/restaurants", JsonOptions, cancellationToken)
+        return await http.GetFromJsonAsync<List<RestaurantDto>>("restaurants", JsonOptions, cancellationToken)
                ?? [];
     }
 
     public async Task<RestaurantDetailDto?> GetRestaurantAsync(int id, CancellationToken cancellationToken = default)
     {
-        using var response = await http.GetAsync($"api/restaurants/{id}", cancellationToken);
+        using var response = await http.GetAsync($"restaurants/{id}", cancellationToken);
         if (response.StatusCode == HttpStatusCode.NotFound)
         {
             return null;
@@ -46,13 +46,13 @@ public sealed class RestaurantApi(HttpClient http)
             query.Add($"status={Uri.EscapeDataString(status)}");
         }
 
-        var url = query.Count == 0 ? "api/orders" : $"api/orders?{string.Join("&", query)}";
+        var url = query.Count == 0 ? "orders" : $"orders?{string.Join("&", query)}";
         return await http.GetFromJsonAsync<List<OrderDto>>(url, JsonOptions, cancellationToken) ?? [];
     }
 
     public async Task<OrderDto?> GetOrderAsync(int id, CancellationToken cancellationToken = default)
     {
-        using var response = await http.GetAsync($"api/orders/{id}", cancellationToken);
+        using var response = await http.GetAsync($"orders/{id}", cancellationToken);
         if (response.StatusCode == HttpStatusCode.NotFound)
         {
             return null;
@@ -64,7 +64,7 @@ public sealed class RestaurantApi(HttpClient http)
 
     public async Task<OrderDto> CreateOrderAsync(CreateOrderRequest request, CancellationToken cancellationToken = default)
     {
-        using var response = await http.PostAsJsonAsync("api/orders", request, JsonOptions, cancellationToken);
+        using var response = await http.PostAsJsonAsync("orders", request, JsonOptions, cancellationToken);
         await EnsureSuccessAsync(response, cancellationToken);
         return await response.Content.ReadFromJsonAsync<OrderDto>(JsonOptions, cancellationToken)
                ?? throw new ApiException("The order was created but the response could not be read.");
@@ -76,7 +76,7 @@ public sealed class RestaurantApi(HttpClient http)
         CancellationToken cancellationToken = default)
     {
         using var response = await http.PatchAsJsonAsync(
-            $"api/orders/{id}/status",
+            $"orders/{id}/status",
             new UpdateOrderStatusRequest(status),
             JsonOptions,
             cancellationToken);

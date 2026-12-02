@@ -1,0 +1,12 @@
+.git
+.github
+.opencode
+.env
+.gitops-token
+**/bin
+**/obj
+**/node_modules
+Avalonia/Avalonia.Android
+Avalonia/Avalonia.iOS
+Avalonia/Avalonia.Desktop
+README.md
