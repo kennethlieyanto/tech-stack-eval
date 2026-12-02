@@ -13,14 +13,17 @@ they render as a centered 430 px phone frame. No desktop responsive layout.
 | Client | Project | URL | Hosting model |
 | --- | --- | --- | --- |
 | Blazor Server | `BlazorServer` | http://localhost:5191 | Interactive Server |
+| Blazor Server (Vanilla) | `blazor-server-vanilla` | http://localhost:5291 | Interactive Server, default MudBlazor |
 | Blazor WASM PWA | `BlazorWasmPWA` | http://localhost:5138 | WebAssembly + manifest/service worker |
 | Blazor Auto | `BlazorAuto/BlazorAuto` | http://localhost:5147 | Server prerender → WASM |
 | Avalonia Desktop | `Avalonia/Avalonia.Desktop` | native window | Desktop |
 | Avalonia Browser | `Avalonia/Avalonia.Browser` | http://localhost:5235 | WebAssembly |
 | API | `Demo.Api` | http://localhost:5231 | ASP.NET Core minimal API |
 
-The three Blazor hosts share one Razor UI library, so the same screens run on
-three different hosting models. Avalonia has a native XAML twin of the same app.
+The three custom-styled Blazor hosts share one Razor UI library, so the same
+screens run on three different hosting models. `blazor-server-vanilla` mirrors
+the same FoodHub flows with stock MudBlazor components and no custom CSS.
+Avalonia has a native XAML twin of the same app.
 
 ## Run it
 
@@ -33,6 +36,7 @@ make api
 
 # 3. Pick a client in another terminal
 make server
+make vanilla
 make wasm
 make auto
 make avalonia-desktop
@@ -70,6 +74,7 @@ Demo.Api / Demo.Data / Demo.Seeder   single restaurant + order API
 Shared/Demo.ApiClient                DTOs and typed HttpClient used by all four clients
 Shared/Demo.App.Shared               shared MudBlazor mobile UI for the Blazor hosts
 BlazorServer                         Blazor Server host
+blazor-server-vanilla                Blazor Server host with vanilla MudBlazor styling
 BlazorWasmPWA                        Blazor WASM host with PWA manifest/service worker
 BlazorAuto                           Blazor Auto host (server + client projects)
 Avalonia/Avalonia                    native Avalonia UI, view models and API client
@@ -86,6 +91,7 @@ The demo is deployed on the internal Kubernetes cluster at
 | Path | Client |
 | --- | --- |
 | `/blazor-server/` | Blazor Server |
+| `/blazor-server-vanilla/` | Blazor Server (Vanilla MudBlazor) |
 | `/blazor-wasm/` | Blazor WASM PWA |
 | `/blazor-auto/` | Blazor Auto |
 | `/avalonia/` | Avalonia Browser |

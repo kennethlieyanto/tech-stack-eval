@@ -54,6 +54,8 @@ jobs:
             target: api
           - name: blazor-server
             target: blazor-server
+          - name: blazor-server-vanilla
+            target: blazor-server-vanilla
           - name: blazor-auto
             target: blazor-auto
             build_args: |

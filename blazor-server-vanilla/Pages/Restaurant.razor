@@ -1,0 +1,190 @@
+@page "/restaurant/{Id:int}"
+@inject RestaurantApi Api
+@inject CartState Cart
+@inject NavigationManager Navigation
+@inject ISnackbar Snackbar
+
+<PageTitle>@(_restaurant is null ? "Restaurant" : _restaurant.Name) · FoodHub</PageTitle>
+
+@if (_loading)
+{
+    <MudStack AlignItems="AlignItems.Center" Class="my-8">
+        <MudProgressCircular Indeterminate="true" Color="Color.Primary" />
+        <MudText Typo="Typo.body2" Color="Color.Secondary">Loading restaurant...</MudText>
+    </MudStack>
+}
+else if (_error is not null || _restaurant is null)
+{
+    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="mb-3">
+        <MudIconButton Icon="@Icons.Material.Filled.ArrowBack" Href="food" Color="Color.Default" />
+        <MudText Typo="Typo.h5">Restaurant</MudText>
+    </MudStack>
+    <MudAlert Severity="Severity.Error" Class="mb-4">@(_error ?? "This restaurant could not be found.")</MudAlert>
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="LoadAsync">Try again</MudButton>
+}
+else
+{
+    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="mb-3">
+        <MudIconButton Icon="@Icons.Material.Filled.ArrowBack" Href="food" Color="Color.Default" />
+        <MudText Typo="Typo.h5">Restaurant</MudText>
+        <MudSpacer />
+        <MudBadge Content="@Cart.TotalItems" Color="Color.Primary" Overlap="true" Visible="@(Cart.TotalItems > 0)">
+            <MudIconButton Icon="@Icons.Material.Filled.ShoppingCart" Href="cart" Color="Color.Default" />
+        </MudBadge>
+    </MudStack>
+
+    @if (!string.IsNullOrWhiteSpace(_restaurant.ImageUrl))
+    {
+        <img src="@_restaurant.ImageUrl" alt="@_restaurant.Name"
+             style="width:100%;max-height:240px;object-fit:cover;border-radius:12px;" />
+    }
+
+    <MudText Typo="Typo.h4" Class="mt-3">@_restaurant.Name</MudText>
+    <MudText Typo="Typo.body1" Color="Color.Secondary">@_restaurant.Description</MudText>
+
+    <MudStack Row="true" Spacing="2" Class="mt-3">
+        <MudChip T="string" Size="Size.Small" Color="Color.Warning">
+            ★ @Display.Rating(_restaurant.Rating)
+        </MudChip>
+        <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">@_restaurant.Cuisine</MudChip>
+        <MudChip T="string" Size="Size.Small" Color="@(_restaurant.IsOpen ? Color.Success : Color.Default)">
+            @(_restaurant.IsOpen ? "Open now" : "Closed")
+        </MudChip>
+    </MudStack>
+
+    <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mt-2">
+        @Display.DeliveryEstimate(_restaurant.Id) · @Display.Distance(_restaurant.Id) · @_restaurant.Address
+    </MudText>
+
+    @if (!_restaurant.IsOpen)
+    {
+        <MudAlert Severity="Severity.Warning" Class="mt-3">
+            This restaurant is currently closed. You can browse the menu, but ordering is paused.
+        </MudAlert>
+    }
+
+    <MudStack Row="true" Spacing="2" Class="mt-4 mb-3">
+        @foreach (var category in Categories)
+        {
+            <MudButton Variant="@(_category == category ? Variant.Filled : Variant.Outlined)"
+                       Color="Color.Primary"
+                       Size="Size.Small"
+                       OnClick="@(() => _category = category)">
+                @category
+            </MudButton>
+        }
+    </MudStack>
+
+    @foreach (var item in VisibleMenu)
+    {
+        <MudCard Outlined="true" Class="mb-3">
+            <MudCardContent>
+                <MudStack Row="true" Spacing="3" AlignItems="AlignItems.Start">
+                    @if (!string.IsNullOrWhiteSpace(item.ImageUrl))
+                    {
+                        <img src="@item.ImageUrl" alt="@item.Name"
+                             style="width:64px;height:64px;object-fit:cover;border-radius:8px;" />
+                    }
+                    else
+                    {
+                        <MudAvatar Color="Color.Primary" Size="Size.Large">@Display.Initials(item.Name)</MudAvatar>
+                    }
+                    <MudStack Spacing="0">
+                        <MudText Typo="Typo.subtitle1">@item.Name</MudText>
+                        <MudText Typo="Typo.body2" Color="Color.Secondary">@item.Description</MudText>
+                        <MudText Typo="Typo.subtitle2" Color="Color.Primary">@Display.Money(item.Price)</MudText>
+                    </MudStack>
+                    <MudSpacer />
+                    @if (item.IsAvailable && _restaurant.IsOpen)
+                    {
+                        <MudIconButton Icon="@Icons.Material.Filled.Add"
+                                       Color="Color.Primary"
+                                       Variant="Variant.Filled"
+                                       OnClick="@(() => AddItem(item))" />
+                    }
+                    else
+                    {
+                        <MudChip T="string" Size="Size.Small">@(item.IsAvailable ? "Closed" : "Sold out")</MudChip>
+                    }
+                </MudStack>
+            </MudCardContent>
+        </MudCard>
+    }
+
+    @if (!Cart.IsEmpty)
+    {
+        <MudPaper Outlined="true" Class="pa-3 mt-4">
+            <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+                <MudText Typo="Typo.body1">@Cart.TotalItems item@(Cart.TotalItems == 1 ? "" : "s") · @Display.Money(Cart.Subtotal)</MudText>
+                <MudButton Href="cart" Variant="Variant.Filled" Color="Color.Primary" EndIcon="@Icons.Material.Filled.ArrowForward">
+                    View cart
+                </MudButton>
+            </MudStack>
+        </MudPaper>
+    }
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private RestaurantDetailDto? _restaurant;
+    private bool _loading = true;
+    private string? _error;
+    private string _category = "All";
+
+    private List<string> Categories =>
+        _restaurant is null
+            ? []
+            : ["All", .. _restaurant.MenuItems.Select(item => item.Category).Distinct().OrderBy(item => item)];
+
+    private IEnumerable<MenuItemDto> VisibleMenu =>
+        _restaurant is null
+            ? []
+            : _category == "All"
+                ? _restaurant.MenuItems
+                : _restaurant.MenuItems.Where(item => item.Category == _category);
+
+    protected override async Task OnParametersSetAsync() => await LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        _error = null;
+        StateHasChanged();
+
+        try
+        {
+            _restaurant = await Api.GetRestaurantAsync(Id);
+            if (_restaurant is null)
+            {
+                _error = $"Restaurant {Id} was not found.";
+            }
+        }
+        catch (Exception ex) when (ex is HttpRequestException or ApiException or TaskCanceledException)
+        {
+            _error = ex is ApiException ? ex.Message : "Check that Demo.Api is running on port 5231.";
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private void AddItem(MenuItemDto item)
+    {
+        if (_restaurant is null)
+        {
+            return;
+        }
+
+        if (!Cart.BelongsTo(_restaurant.Id))
+        {
+            Cart.Clear();
+            Snackbar.Add($"Started a new cart at {_restaurant.Name}.", Severity.Info);
+        }
+
+        Cart.Add(_restaurant, item);
+        Snackbar.Add($"{item.Name} added to cart.", Severity.Success);
+    }
+}

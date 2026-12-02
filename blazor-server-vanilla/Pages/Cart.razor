@@ -1,0 +1,102 @@
+@page "/cart"
+@inject CartState CartStore
+@inject NavigationManager Navigation
+@inject ISnackbar Snackbar
+
+<PageTitle>Your cart · FoodHub</PageTitle>
+
+<MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="mb-3">
+    <MudIconButton Icon="@Icons.Material.Filled.ArrowBack"
+                   Href="@(CartStore.IsEmpty ? "./" : "food")"
+                   Color="Color.Default" />
+    <MudStack Spacing="0">
+        <MudText Typo="Typo.h5">Your cart</MudText>
+        <MudText Typo="Typo.body2" Color="Color.Secondary">
+            @(CartStore.IsEmpty ? "Nothing here yet" : CartStore.RestaurantName)
+        </MudText>
+    </MudStack>
+    <MudSpacer />
+    @if (!CartStore.IsEmpty)
+    {
+        <MudButton Variant="Variant.Text" Color="Color.Error" OnClick="ClearCart">Clear</MudButton>
+    }
+</MudStack>
+
+@if (CartStore.IsEmpty)
+{
+    <MudPaper Outlined="true" Class="pa-8">
+        <MudStack AlignItems="AlignItems.Center" Spacing="2">
+            <MudIcon Icon="@Icons.Material.Filled.ShoppingBag" Size="Size.Large" Color="Color.Secondary" />
+            <MudText Typo="Typo.h6">Your cart is empty</MudText>
+            <MudText Typo="Typo.body2" Color="Color.Secondary" Align="Align.Center">
+                Add something delicious from a restaurant and it will show up here.
+            </MudText>
+            <MudButton Href="food" Variant="Variant.Filled" Color="Color.Primary">Browse restaurants</MudButton>
+        </MudStack>
+    </MudPaper>
+}
+else
+{
+    @foreach (var line in CartStore.Lines)
+    {
+        <MudCard Outlined="true" Class="mb-3">
+            <MudCardContent>
+                <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="3">
+                    <MudAvatar Color="Color.Primary" Size="Size.Large">@Display.Initials(line.MenuItem.Name)</MudAvatar>
+                    <MudStack Spacing="0">
+                        <MudText Typo="Typo.subtitle1">@line.MenuItem.Name</MudText>
+                        <MudText Typo="Typo.body2" Color="Color.Secondary">@Display.Money(line.MenuItem.Price) each</MudText>
+                        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1" Class="mt-1">
+                            <MudIconButton Icon="@Icons.Material.Filled.Remove" Size="Size.Small"
+                                           OnClick="@(() => CartStore.Decrement(line.MenuItem.Id))" />
+                            <MudText Typo="Typo.body1">@line.Quantity</MudText>
+                            <MudIconButton Icon="@Icons.Material.Filled.Add" Size="Size.Small"
+                                           OnClick="@(() => CartStore.Increment(line.MenuItem.Id))" />
+                        </MudStack>
+                    </MudStack>
+                    <MudSpacer />
+                    <MudStack AlignItems="AlignItems.End" Spacing="1">
+                        <MudText Typo="Typo.subtitle1">@Display.Money(line.LineTotal)</MudText>
+                        <MudIconButton Icon="@Icons.Material.Filled.Close" Size="Size.Small"
+                                       OnClick="@(() => CartStore.Remove(line.MenuItem.Id))" />
+                    </MudStack>
+                </MudStack>
+            </MudCardContent>
+        </MudCard>
+    }
+
+    <MudPaper Outlined="true" Class="pa-4">
+        <MudStack Spacing="1">
+            <MudStack Row="true" Justify="Justify.SpaceBetween">
+                <MudText Typo="Typo.body1">Subtotal · @CartStore.TotalItems item@(CartStore.TotalItems == 1 ? "" : "s")</MudText>
+                <MudText Typo="Typo.body1">@Display.Money(CartStore.Subtotal)</MudText>
+            </MudStack>
+            <MudStack Row="true" Justify="Justify.SpaceBetween">
+                <MudText Typo="Typo.body2" Color="Color.Secondary">Service fee</MudText>
+                <MudText Typo="Typo.body2" Color="Color.Success">Free</MudText>
+            </MudStack>
+            <MudDivider Class="my-2" />
+            <MudStack Row="true" Justify="Justify.SpaceBetween">
+                <MudText Typo="Typo.h6">Total</MudText>
+                <MudText Typo="Typo.h6">@Display.Money(CartStore.Subtotal)</MudText>
+            </MudStack>
+        </MudStack>
+    </MudPaper>
+
+    <MudStack Spacing="2" Class="mt-4">
+        <MudButton Href="checkout" Variant="Variant.Filled" Color="Color.Primary" FullWidth="true">
+            Continue to checkout · @Display.Money(CartStore.Subtotal)
+        </MudButton>
+        <MudButton Href="food" Variant="Variant.Outlined" Color="Color.Primary" FullWidth="true">
+            Add more items
+        </MudButton>
+    </MudStack>
+}
+
+@code {
+    private void ClearCart()
+    {
+        CartStore.Clear();
+        Snackbar.Add("Cart cleared.", Severity.Info);
+    }
+}

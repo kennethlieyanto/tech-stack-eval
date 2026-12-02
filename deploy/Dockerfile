@@ -32,6 +32,12 @@ COPY . .
 RUN --mount=type=cache,target=/root/.nuget/packages,sharing=locked \
     dotnet publish BlazorServer/BlazorServer.csproj -c Release -o /out
 
+FROM sdk AS build-blazor-server-vanilla
+WORKDIR /src
+COPY . .
+RUN --mount=type=cache,target=/root/.nuget/packages,sharing=locked \
+    dotnet publish blazor-server-vanilla/BlazorServerVanilla.csproj -c Release -o /out
+
 FROM sdk AS build-blazor-auto
 ARG PUBLIC_API_BASE_URL=https://mobile-eval.suryapamenang.com/api/
 WORKDIR /src
@@ -79,6 +85,14 @@ ENV ASPNETCORE_URLS=http://+:8080
 EXPOSE 8080
 USER 1654
 ENTRYPOINT ["dotnet", "BlazorServer.dll"]
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS blazor-server-vanilla
+WORKDIR /app
+COPY --from=build-blazor-server-vanilla /out ./
+ENV ASPNETCORE_URLS=http://+:8080
+EXPOSE 8080
+USER 1654
+ENTRYPOINT ["dotnet", "BlazorServerVanilla.dll"]
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS blazor-auto
 WORKDIR /app

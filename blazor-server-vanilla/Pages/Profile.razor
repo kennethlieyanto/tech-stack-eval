@@ -1,0 +1,94 @@
+@page "/profile"
+@inject RestaurantApi Api
+@inject NavigationManager Navigation
+@inject ISnackbar Snackbar
+
+<PageTitle>Profile · FoodHub</PageTitle>
+
+<MudPaper Outlined="true" Class="pa-4 mb-4">
+    <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="3">
+        <MudAvatar Color="Color.Primary" Size="Size.Large">FH</MudAvatar>
+        <MudStack Spacing="0">
+            <MudText Typo="Typo.h6">FoodHub Guest</MudText>
+            <MudText Typo="Typo.body2" Color="Color.Secondary">guest@foodhub.demo · Kemang, Jakarta</MudText>
+        </MudStack>
+    </MudStack>
+
+    <MudGrid Class="mt-4">
+        <MudItem xs="4">
+            <MudStack AlignItems="AlignItems.Center" Spacing="0">
+                <MudText Typo="Typo.h5">@(_orderCount?.ToString() ?? "—")</MudText>
+                <MudText Typo="Typo.caption" Color="Color.Secondary">Orders</MudText>
+            </MudStack>
+        </MudItem>
+        <MudItem xs="4">
+            <MudStack AlignItems="AlignItems.Center" Spacing="0">
+                <MudText Typo="Typo.h5">3</MudText>
+                <MudText Typo="Typo.caption" Color="Color.Secondary">Favourites</MudText>
+            </MudStack>
+        </MudItem>
+        <MudItem xs="4">
+            <MudStack AlignItems="AlignItems.Center" Spacing="0">
+                <MudText Typo="Typo.h5">240</MudText>
+                <MudText Typo="Typo.caption" Color="Color.Secondary">Points</MudText>
+            </MudStack>
+        </MudItem>
+    </MudGrid>
+</MudPaper>
+
+<MudText Typo="Typo.h6" Class="mb-2">Account</MudText>
+<MudPaper Outlined="true" Class="mb-4">
+    <MudList T="string">
+        <MudListItem T="string" Icon="@Icons.Material.Filled.LocationOn" OnClick="@(() => ComingSoon("Saved addresses"))">
+            Saved addresses
+        </MudListItem>
+        <MudListItem T="string" Icon="@Icons.Material.Filled.CreditCard" OnClick="@(() => ComingSoon("Payment methods"))">
+            Payment methods
+        </MudListItem>
+        <MudListItem T="string" Icon="@Icons.Material.Filled.LocalOffer" OnClick="@(() => ComingSoon("Vouchers"))">
+            Vouchers &amp; promos
+        </MudListItem>
+    </MudList>
+</MudPaper>
+
+<MudText Typo="Typo.h6" Class="mb-2">Support</MudText>
+<MudPaper Outlined="true" Class="mb-4">
+    <MudList T="string">
+        <MudListItem T="string" Icon="@Icons.Material.Filled.ReceiptLong" Href="orders">
+            My orders
+        </MudListItem>
+        <MudListItem T="string" Icon="@Icons.Material.Filled.SupportAgent" OnClick="@(() => ComingSoon("Help center"))">
+            Help center
+        </MudListItem>
+        <MudListItem T="string" Icon="@Icons.Material.Filled.Settings" OnClick="@(() => ComingSoon("Settings"))">
+            Settings
+        </MudListItem>
+    </MudList>
+</MudPaper>
+
+<MudPaper Outlined="true" Class="pa-4">
+    <MudText Typo="Typo.overline" Color="Color.Primary">FoodHub demo</MudText>
+    <MudText Typo="Typo.body2" Color="Color.Secondary">
+        Super-app playground · Blazor Server (Vanilla), Blazor Server, WASM, Auto and Avalonia.
+        v1.0.0 · consumes Demo.Api.
+    </MudText>
+</MudPaper>
+
+@code {
+    private int? _orderCount;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _orderCount = (await Api.GetOrdersAsync()).Count;
+        }
+        catch
+        {
+            _orderCount = null;
+        }
+    }
+
+    private void ComingSoon(string feature) =>
+        Snackbar.Add($"{feature} is coming soon.", Severity.Normal);
+}

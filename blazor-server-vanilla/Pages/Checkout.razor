@@ -1,0 +1,137 @@
+@page "/checkout"
+@inject CartState Cart
+@inject RestaurantApi Api
+@inject NavigationManager Navigation
+@inject ISnackbar Snackbar
+
+<PageTitle>Checkout · FoodHub</PageTitle>
+
+<MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="mb-3">
+    <MudIconButton Icon="@Icons.Material.Filled.ArrowBack" Href="cart" Color="Color.Default" />
+    <MudStack Spacing="0">
+        <MudText Typo="Typo.h5">Checkout</MudText>
+        <MudText Typo="Typo.body2" Color="Color.Secondary">@Cart.RestaurantName</MudText>
+    </MudStack>
+</MudStack>
+
+@if (Cart.IsEmpty)
+{
+    <MudPaper Outlined="true" Class="pa-8">
+        <MudStack AlignItems="AlignItems.Center" Spacing="2">
+            <MudIcon Icon="@Icons.Material.Filled.ShoppingBag" Size="Size.Large" Color="Color.Secondary" />
+            <MudText Typo="Typo.h6">Nothing to check out</MudText>
+            <MudText Typo="Typo.body2" Color="Color.Secondary" Align="Align.Center">
+                Your cart is empty. Pick a restaurant and add a few dishes first.
+            </MudText>
+            <MudButton Href="food" Variant="Variant.Filled" Color="Color.Primary">Browse restaurants</MudButton>
+        </MudStack>
+    </MudPaper>
+}
+else
+{
+    @if (_error is not null)
+    {
+        <MudAlert Severity="Severity.Error" Class="mb-3">@_error</MudAlert>
+    }
+
+    <MudText Typo="Typo.h6" Class="mb-2">Order details</MudText>
+    <MudTextField @bind-Value="_customerName"
+                  Label="Your name"
+                  Placeholder="Who is this order for?"
+                  Variant="Variant.Outlined"
+                  Margin="Margin.Dense"
+                  Immediate="true"
+                  Error="@_nameError"
+                  ErrorText="@(_nameError ? "Please tell us your name." : null)"
+                  Class="mb-2" />
+    <MudNumericField @bind-Value="_tableNumber"
+                     Label="Table number (optional)"
+                     Placeholder="e.g. 4"
+                     Variant="Variant.Outlined"
+                     Margin="Margin.Dense"
+                     Min="1"
+                     HideSpinButtons="true"
+                     Class="mb-2" />
+    <MudTextField @bind-Value="_notes"
+                  Label="Notes (optional)"
+                  Placeholder="Allergies, no onions, extra spicy..."
+                  Variant="Variant.Outlined"
+                  Margin="Margin.Dense"
+                  Lines="3"
+                  Immediate="true"
+                  Class="mb-4" />
+
+    <MudPaper Outlined="true" Class="pa-4 mb-4">
+        <MudText Typo="Typo.h6" Class="mb-2">Your order</MudText>
+        @foreach (var line in Cart.Lines)
+        {
+            <MudStack Row="true" Justify="Justify.SpaceBetween">
+                <MudText Typo="Typo.body2">@line.Quantity × @line.MenuItem.Name</MudText>
+                <MudText Typo="Typo.body2">@Display.Money(line.LineTotal)</MudText>
+            </MudStack>
+        }
+        <MudDivider Class="my-2" />
+        <MudStack Row="true" Justify="Justify.SpaceBetween">
+            <MudText Typo="Typo.h6">Total</MudText>
+            <MudText Typo="Typo.h6">@Display.Money(Cart.Subtotal)</MudText>
+        </MudStack>
+    </MudPaper>
+
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true"
+               Disabled="@_placing" OnClick="PlaceOrderAsync">
+        @(_placing ? "Placing your order..." : $"Place order · {Display.Money(Cart.Subtotal)}")
+    </MudButton>
+    <MudText Typo="Typo.caption" Color="Color.Secondary" Align="Align.Center" Class="mt-2">
+        This is a demo checkout. No payment will be taken.
+    </MudText>
+}
+
+@code {
+    private string _customerName = "FoodHub Guest";
+    private int? _tableNumber;
+    private string? _notes;
+    private bool _placing;
+    private bool _nameError;
+    private string? _error;
+
+    private async Task PlaceOrderAsync()
+    {
+        if (Cart.IsEmpty || Cart.RestaurantId is null)
+        {
+            _error = "Your cart is empty.";
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(_customerName))
+        {
+            _nameError = true;
+            return;
+        }
+
+        _nameError = false;
+        _error = null;
+        _placing = true;
+
+        try
+        {
+            var order = await Api.CreateOrderAsync(new CreateOrderRequest(
+                Cart.RestaurantId.Value,
+                _customerName.Trim(),
+                _tableNumber,
+                string.IsNullOrWhiteSpace(_notes) ? null : _notes.Trim(),
+                Cart.Lines.Select(line => new CreateOrderItemRequest(line.MenuItem.Id, line.Quantity)).ToList()));
+
+            Cart.Clear();
+            Snackbar.Add("Order placed. The kitchen has been notified.", Severity.Success);
+            Navigation.NavigateTo($"orders/{order.Id}");
+        }
+        catch (Exception ex) when (ex is HttpRequestException or ApiException or TaskCanceledException)
+        {
+            _error = ex is ApiException ? ex.Message : "Could not reach the kitchen. Check the API and try again.";
+        }
+        finally
+        {
+            _placing = false;
+        }
+    }
+}

@@ -1,5 +1,5 @@
 .PHONY: setup db-up db-down db-logs db-migrate db-seed db-reset \
-        api server wasm auto avalonia-desktop avalonia-browser \
+        api server vanilla wasm auto avalonia-desktop avalonia-browser \
         build build-web build-avalonia
 
 setup: db-up db-migrate db-seed
@@ -32,6 +32,9 @@ api:
 # Blazor hosts.
 server:
 	dotnet run --project BlazorServer --launch-profile http
+
+vanilla:
+	dotnet run --project blazor-server-vanilla/BlazorServerVanilla.csproj --launch-profile http
 
 wasm:
 	dotnet run --project BlazorWasmPWA --launch-profile http

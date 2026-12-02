@@ -10,6 +10,7 @@
   </Folder>
   <Folder Name="/Blazor/">
     <Project Path="BlazorServer/BlazorServer.csproj" />
+    <Project Path="blazor-server-vanilla/BlazorServerVanilla.csproj" />
     <Project Path="BlazorWasmPWA/BlazorWasmPWA.csproj" />
     <Project Path="BlazorAuto/BlazorAuto/BlazorAuto.csproj" />
     <Project Path="BlazorAuto/BlazorAuto.Client/BlazorAuto.Client.csproj" />

@@ -1,0 +1,168 @@
+@page "/orders/{Id:int}"
+@inject RestaurantApi Api
+@inject NavigationManager Navigation
+
+<PageTitle>Order #@Id · FoodHub</PageTitle>
+
+<MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="mb-3">
+    <MudIconButton Icon="@Icons.Material.Filled.ArrowBack" Href="orders" Color="Color.Default" />
+    <MudStack Spacing="0">
+        <MudText Typo="Typo.h5">Order #@Id</MudText>
+        <MudText Typo="Typo.body2" Color="Color.Secondary">@(_order?.RestaurantName ?? "Order details")</MudText>
+    </MudStack>
+    <MudSpacer />
+    <MudIconButton Icon="@Icons.Material.Filled.Refresh" OnClick="LoadAsync" Disabled="@_loading" />
+</MudStack>
+
+@if (_loading && _order is null)
+{
+    <MudStack AlignItems="AlignItems.Center" Class="my-8">
+        <MudProgressCircular Indeterminate="true" Color="Color.Primary" />
+        <MudText Typo="Typo.body2" Color="Color.Secondary">Loading order...</MudText>
+    </MudStack>
+}
+else if (_error is not null || _order is null)
+{
+    <MudAlert Severity="Severity.Error" Class="mb-4">@(_error ?? "This order could not be found.")</MudAlert>
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="LoadAsync">Try again</MudButton>
+}
+else
+{
+    <MudPaper Outlined="true" Class="pa-4 mb-4">
+        <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Start">
+            <MudStack Spacing="0">
+                <MudText Typo="Typo.h6">@_order.RestaurantName</MudText>
+                <MudText Typo="Typo.body2" Color="Color.Secondary">@Display.OrderDate(_order.CreatedAt)</MudText>
+            </MudStack>
+            <MudChip T="string" Size="Size.Small" Color="@StatusColor(_order.Status)">
+                @Display.StatusLabel(_order.Status)
+            </MudChip>
+        </MudStack>
+
+        @if (_order.Status == "Cancelled")
+        {
+            <MudAlert Severity="Severity.Error" Class="mt-3">This order was cancelled.</MudAlert>
+        }
+        else
+        {
+            <MudList T="string" Class="mt-2">
+                @for (var index = 0; index < Steps.Length; index++)
+                {
+                    var step = Steps[index];
+                    var done = index <= StatusIndex;
+                    <MudListItem T="string" Icon="@(done ? Icons.Material.Filled.CheckCircle : Icons.Material.Filled.RadioButtonUnchecked)">
+                        <MudStack Spacing="0">
+                            <MudText Typo="Typo.subtitle2" Color="@(done ? Color.Primary : Color.Default)">@step.Label</MudText>
+                            <MudText Typo="Typo.body2" Color="Color.Secondary">@step.Hint</MudText>
+                        </MudStack>
+                    </MudListItem>
+                }
+            </MudList>
+        }
+    </MudPaper>
+
+    <MudPaper Outlined="true" Class="pa-4 mb-4">
+        <MudText Typo="Typo.h6" Class="mb-2">Items</MudText>
+        @foreach (var item in _order.Items)
+        {
+            <MudStack Row="true" Justify="Justify.SpaceBetween">
+                <MudText Typo="Typo.body2">@item.Quantity × @item.ItemName</MudText>
+                <MudText Typo="Typo.body2">@Display.Money(item.LineTotal)</MudText>
+            </MudStack>
+        }
+        <MudDivider Class="my-2" />
+        <MudStack Row="true" Justify="Justify.SpaceBetween">
+            <MudText Typo="Typo.body2">Total items</MudText>
+            <MudText Typo="Typo.body2">@_order.ItemCount</MudText>
+        </MudStack>
+        <MudStack Row="true" Justify="Justify.SpaceBetween">
+            <MudText Typo="Typo.h6">Total</MudText>
+            <MudText Typo="Typo.h6">@Display.Money(_order.Total)</MudText>
+        </MudStack>
+    </MudPaper>
+
+    <MudPaper Outlined="true" Class="pa-4 mb-4">
+        <MudText Typo="Typo.h6" Class="mb-2">Details</MudText>
+        <MudStack Row="true" Justify="Justify.SpaceBetween">
+            <MudText Typo="Typo.body2">Customer</MudText>
+            <MudText Typo="Typo.body2">@_order.CustomerName</MudText>
+        </MudStack>
+        <MudStack Row="true" Justify="Justify.SpaceBetween">
+            <MudText Typo="Typo.body2">Table</MudText>
+            <MudText Typo="Typo.body2">@(_order.TableNumber?.ToString() ?? "Takeaway")</MudText>
+        </MudStack>
+        @if (!string.IsNullOrWhiteSpace(_order.Notes))
+        {
+            <MudStack Row="true" Justify="Justify.SpaceBetween">
+                <MudText Typo="Typo.body2">Notes</MudText>
+                <MudText Typo="Typo.body2">@_order.Notes</MudText>
+            </MudStack>
+        }
+    </MudPaper>
+
+    <MudButton Href="food" Variant="Variant.Outlined" Color="Color.Primary" FullWidth="true">
+        Order something else
+    </MudButton>
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private OrderDto? _order;
+    private bool _loading = true;
+    private string? _error;
+
+    private static readonly (string Label, string Hint)[] Steps =
+    [
+        ("Order placed", "The restaurant has your order."),
+        ("Being prepared", "Fresh ingredients, hot pans."),
+        ("Ready to serve", "Your food is ready."),
+        ("Completed", "Enjoy your meal."),
+    ];
+
+    private int StatusIndex => _order?.Status switch
+    {
+        "Pending" => 0,
+        "Preparing" => 1,
+        "Ready" => 2,
+        "Completed" => 3,
+        _ => -1,
+    };
+
+    protected override async Task OnParametersSetAsync() => await LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        _error = null;
+        StateHasChanged();
+
+        try
+        {
+            _order = await Api.GetOrderAsync(Id);
+            if (_order is null)
+            {
+                _error = $"Order {Id} was not found.";
+            }
+        }
+        catch (Exception ex) when (ex is HttpRequestException or ApiException or TaskCanceledException)
+        {
+            _error = ex is ApiException ? ex.Message : "Check that Demo.Api is running on port 5231.";
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private static Color StatusColor(string status) => status switch
+    {
+        "Pending" => Color.Warning,
+        "Preparing" => Color.Info,
+        "Ready" => Color.Success,
+        "Completed" => Color.Default,
+        "Cancelled" => Color.Error,
+        _ => Color.Default,
+    };
+}

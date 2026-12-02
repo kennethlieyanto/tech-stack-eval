@@ -1,0 +1,147 @@
+@page "/orders"
+@inject RestaurantApi Api
+
+<PageTitle>Orders · FoodHub</PageTitle>
+
+<MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="mb-3">
+    <MudStack Spacing="0">
+        <MudText Typo="Typo.h5">Your orders</MudText>
+        <MudText Typo="Typo.body2" Color="Color.Secondary">Track what is cooking</MudText>
+    </MudStack>
+    <MudSpacer />
+    <MudIconButton Icon="@Icons.Material.Filled.Refresh" OnClick="LoadAsync" Disabled="@_loading" />
+</MudStack>
+
+<MudStack Row="true" Spacing="2" Class="mb-4">
+    @foreach (var filter in Filters)
+    {
+        <MudButton Variant="@(_filter == filter ? Variant.Filled : Variant.Outlined)"
+                   Color="Color.Primary"
+                   Size="Size.Small"
+                   OnClick="@(() => _filter = filter)">
+            @filter
+        </MudButton>
+    }
+</MudStack>
+
+@if (_loading && _orders.Count == 0)
+{
+    <MudStack AlignItems="AlignItems.Center" Class="my-8">
+        <MudProgressCircular Indeterminate="true" Color="Color.Primary" />
+        <MudText Typo="Typo.body2" Color="Color.Secondary">Loading orders...</MudText>
+    </MudStack>
+}
+else if (_error is not null)
+{
+    <MudAlert Severity="Severity.Error" Class="mb-4">@_error</MudAlert>
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="LoadAsync">Try again</MudButton>
+}
+else if (!Filtered.Any())
+{
+    <MudPaper Outlined="true" Class="pa-8">
+        <MudStack AlignItems="AlignItems.Center" Spacing="2">
+            <MudIcon Icon="@Icons.Material.Filled.ReceiptLong" Size="Size.Large" Color="Color.Secondary" />
+            <MudText Typo="Typo.h6">No orders yet</MudText>
+            <MudText Typo="Typo.body2" Color="Color.Secondary" Align="Align.Center">
+                @(_filter == "All" ? "Your FoodHub orders will appear here once you place one." : "Nothing in this list right now.")
+            </MudText>
+            <MudButton Href="food" Variant="Variant.Filled" Color="Color.Primary">Find something to eat</MudButton>
+        </MudStack>
+    </MudPaper>
+}
+else
+{
+    @foreach (var order in Filtered)
+    {
+        <MudCard Outlined="true" Class="mb-3">
+            <MudCardContent>
+                <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Start">
+                    <MudStack Spacing="0">
+                        <MudText Typo="Typo.subtitle1">@order.RestaurantName</MudText>
+                        <MudText Typo="Typo.body2" Color="Color.Secondary">
+                            Order #@order.Id · @Display.RelativeTime(order.CreatedAt)
+                        </MudText>
+                    </MudStack>
+                    <MudChip T="string" Size="Size.Small" Color="@StatusColor(order.Status)">
+                        @Display.StatusLabel(order.Status)
+                    </MudChip>
+                </MudStack>
+                <MudText Typo="Typo.body2" Class="mt-2">@ItemSummary(order)</MudText>
+                <MudStack Row="true" Justify="Justify.SpaceBetween" Class="mt-2">
+                    <MudText Typo="Typo.caption" Color="Color.Secondary">
+                        @order.ItemCount item@(order.ItemCount == 1 ? "" : "s")
+                    </MudText>
+                    <MudText Typo="Typo.subtitle1">@Display.Money(order.Total)</MudText>
+                </MudStack>
+            </MudCardContent>
+            <MudCardActions>
+                <MudButton Href="@($"orders/{order.Id}")" Variant="Variant.Text" Color="Color.Primary">
+                    View order
+                </MudButton>
+            </MudCardActions>
+        </MudCard>
+    }
+}
+
+@code {
+    [SupplyParameterFromQuery(Name = "restaurantId")]
+    public int? RestaurantId { get; set; }
+
+    private List<OrderDto> _orders = [];
+    private bool _loading = true;
+    private string? _error;
+    private string _filter = "All";
+
+    private static readonly string[] Filters = ["All", "Active", "Past"];
+
+    private IEnumerable<OrderDto> Filtered => _filter switch
+    {
+        "Active" => _orders.Where(order => order.Status is "Pending" or "Preparing" or "Ready"),
+        "Past" => _orders.Where(order => order.Status is "Completed" or "Cancelled"),
+        _ => _orders,
+    };
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        _error = null;
+        StateHasChanged();
+
+        try
+        {
+            _orders = [.. (await Api.GetOrdersAsync(RestaurantId)).OrderByDescending(order => order.CreatedAt)];
+        }
+        catch (Exception ex) when (ex is HttpRequestException or ApiException or TaskCanceledException)
+        {
+            _error = ex is ApiException ? ex.Message : "Check that Demo.Api is running on port 5231.";
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private static string ItemSummary(OrderDto order)
+    {
+        var items = order.Items.Select(item => $"{item.Quantity}× {item.ItemName}").ToList();
+        if (items.Count == 0)
+        {
+            return "No items";
+        }
+
+        var summary = string.Join(", ", items.Take(3));
+        return items.Count > 3 ? $"{summary} +{items.Count - 3} more" : summary;
+    }
+
+    private static Color StatusColor(string status) => status switch
+    {
+        "Pending" => Color.Warning,
+        "Preparing" => Color.Info,
+        "Ready" => Color.Success,
+        "Completed" => Color.Default,
+        "Cancelled" => Color.Error,
+        _ => Color.Default,
+    };
+}

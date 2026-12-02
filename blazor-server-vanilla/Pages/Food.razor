@@ -1,0 +1,155 @@
+@page "/food"
+@inject RestaurantApi Api
+@inject NavigationManager Navigation
+
+<PageTitle>Food · FoodHub</PageTitle>
+
+<MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="mb-3">
+    <MudIconButton Icon="@Icons.Material.Filled.ArrowBack" Href="./" Color="Color.Default" />
+    <MudStack Spacing="0">
+        <MudText Typo="Typo.h5">Food</MudText>
+        <MudText Typo="Typo.body2" Color="Color.Secondary">Restaurants near Kemang</MudText>
+    </MudStack>
+</MudStack>
+
+<MudTextField @bind-Value="_search"
+              Immediate="true"
+              Variant="Variant.Outlined"
+              Margin="Margin.Dense"
+              Placeholder="Search restaurants or cuisine"
+              Adornment="Adornment.Start"
+              AdornmentIcon="@Icons.Material.Filled.Search"
+              Class="mb-3" />
+
+<MudStack Row="true" Spacing="2" Class="mb-4">
+    @foreach (var filter in Filters)
+    {
+        <MudButton Variant="@(_filter == filter ? Variant.Filled : Variant.Outlined)"
+                   Color="Color.Primary"
+                   Size="Size.Small"
+                   OnClick="@(() => _filter = filter)">
+            @filter
+        </MudButton>
+    }
+</MudStack>
+
+@if (_loading)
+{
+    <MudStack AlignItems="AlignItems.Center" Class="my-8">
+        <MudProgressCircular Indeterminate="true" Color="Color.Primary" />
+        <MudText Typo="Typo.body2" Color="Color.Secondary">Loading restaurants...</MudText>
+    </MudStack>
+}
+else if (_error is not null)
+{
+    <MudAlert Severity="Severity.Error" Class="mb-4">@_error</MudAlert>
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="LoadAsync">Try again</MudButton>
+}
+else
+{
+    <MudText Typo="Typo.h6" Class="mb-1">@ResultTitle</MudText>
+    <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mb-3">
+        @Filtered.Count() restaurant@(Filtered.Count() == 1 ? "" : "s")
+    </MudText>
+
+    @if (!Filtered.Any())
+    {
+        <MudPaper Outlined="true" Class="pa-6">
+            <MudStack AlignItems="AlignItems.Center" Spacing="2">
+                <MudIcon Icon="@Icons.Material.Filled.SearchOff" Size="Size.Large" Color="Color.Secondary" />
+                <MudText Typo="Typo.h6">No matches found</MudText>
+                <MudText Typo="Typo.body2" Color="Color.Secondary">Try another cuisine or clear the filters.</MudText>
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="ResetFilters">Reset filters</MudButton>
+            </MudStack>
+        </MudPaper>
+    }
+    else
+    {
+        @foreach (var restaurant in Filtered)
+        {
+            <RestaurantCard Restaurant="restaurant" />
+        }
+    }
+}
+
+@code {
+    private IReadOnlyList<RestaurantDto> _restaurants = [];
+    private bool _loading = true;
+    private string? _error;
+    private string _search = string.Empty;
+    private string _filter = "All";
+
+    private static readonly string[] Filters = ["All", "Open now", "Top rated"];
+
+    private IEnumerable<RestaurantDto> Filtered
+    {
+        get
+        {
+            IEnumerable<RestaurantDto> items = _restaurants;
+
+            if (!string.IsNullOrWhiteSpace(_search))
+            {
+                var term = _search.Trim();
+                items = items.Where(item =>
+                    item.Name.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                    item.Cuisine.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                    (item.Description?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false));
+            }
+
+            items = _filter switch
+            {
+                "Open now" => items.Where(item => item.IsOpen),
+                "Top rated" => items.Where(item => item.Rating >= 4.7).OrderByDescending(item => item.Rating),
+                _ => items,
+            };
+
+            return items.ToList();
+        }
+    }
+
+    private string ResultTitle => _filter switch
+    {
+        "Open now" => "Open right now",
+        "Top rated" => "Top rated near you",
+        _ => "All restaurants",
+    };
+
+    [SupplyParameterFromQuery(Name = "q")]
+    public string? Query { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!string.IsNullOrWhiteSpace(Query))
+        {
+            _search = Query;
+        }
+
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        _error = null;
+        StateHasChanged();
+
+        try
+        {
+            _restaurants = await Api.GetRestaurantsAsync();
+        }
+        catch (Exception ex) when (ex is HttpRequestException or ApiException or TaskCanceledException)
+        {
+            _error = ex is ApiException ? ex.Message : "Check that Demo.Api is running on port 5231.";
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private void ResetFilters()
+    {
+        _search = string.Empty;
+        _filter = "All";
+    }
+}

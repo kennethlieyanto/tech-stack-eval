@@ -1,0 +1,182 @@
+@page "/"
+@inject RestaurantApi Api
+@inject NavigationManager Navigation
+@inject ISnackbar Snackbar
+
+<PageTitle>FoodHub · Every craving, one tap</PageTitle>
+
+<MudPaper Outlined="true" Class="pa-5 mb-4">
+    <MudText Typo="Typo.overline" Color="Color.Primary">Deliver to Home · Kemang</MudText>
+    <MudText Typo="Typo.h4" Class="mt-1">@Greeting</MudText>
+    <MudText Typo="Typo.h6" Color="Color.Secondary">What are you craving today?</MudText>
+    <MudButton Variant="Variant.Outlined"
+               Color="Color.Primary"
+               StartIcon="@Icons.Material.Filled.Search"
+               FullWidth="true"
+               Class="mt-4"
+               OnClick="@(() => Navigation.NavigateTo("food"))">
+        Search restaurants, dishes, cuisines...
+    </MudButton>
+</MudPaper>
+
+<MudText Typo="Typo.h6" Class="mb-2">Services</MudText>
+<MudGrid Class="mb-4">
+    @foreach (var service in Services)
+    {
+        <MudItem xs="3" sm="2">
+            <MudButton Variant="Variant.Text"
+                       Color="Color.Default"
+                       FullWidth="true"
+                       Class="pa-2"
+                       OnClick="@(() => SelectService(service))">
+                <MudStack AlignItems="AlignItems.Center" Spacing="1">
+                    <MudIcon Icon="@service.Icon"
+                             Size="Size.Large"
+                             Color="@(service.Active ? Color.Primary : Color.Secondary)" />
+                    <MudText Typo="Typo.caption" Align="Align.Center">@service.Name</MudText>
+                    @if (service.Soon)
+                    {
+                        <MudText Typo="Typo.overline" Color="Color.Secondary">Soon</MudText>
+                    }
+                </MudStack>
+            </MudButton>
+        </MudItem>
+    }
+</MudGrid>
+
+<MudPaper Class="pa-4 mb-4" Outlined="true">
+    <MudText Typo="Typo.overline" Color="Color.Primary">Today only</MudText>
+    <MudText Typo="Typo.h6">50% off your first FoodHub order</MudText>
+    <MudText Typo="Typo.body2" Color="Color.Secondary" Class="mt-1">
+        Fresh from the kitchen to your door. No minimum spend, just good food.
+    </MudText>
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" Class="mt-3"
+               OnClick="@(() => Navigation.NavigateTo("food"))">
+        Order now
+    </MudButton>
+</MudPaper>
+
+@if (_loading)
+{
+    <MudStack AlignItems="AlignItems.Center" Class="my-8">
+        <MudProgressCircular Indeterminate="true" Color="Color.Primary" />
+        <MudText Typo="Typo.body2" Color="Color.Secondary">Finding restaurants near you...</MudText>
+    </MudStack>
+}
+else if (_error is not null)
+{
+    <MudAlert Severity="Severity.Error" Class="mb-4">@_error</MudAlert>
+    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="LoadAsync">Try again</MudButton>
+}
+else
+{
+    <MudText Typo="Typo.h6" Class="mb-2">Popular near you</MudText>
+    <MudGrid Class="mb-4">
+        @foreach (var restaurant in _restaurants.Take(4))
+        {
+            <MudItem xs="12" sm="6">
+                <MudCard Outlined="true">
+                    <MudCardContent>
+                        <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                            <MudAvatar Color="Color.Primary">@Display.Initials(restaurant.Name)</MudAvatar>
+                            <MudStack Spacing="0">
+                                <MudText Typo="Typo.subtitle1">@restaurant.Name</MudText>
+                                <MudText Typo="Typo.body2" Color="Color.Secondary">
+                                    @restaurant.Cuisine · ★ @Display.Rating(restaurant.Rating)
+                                </MudText>
+                            </MudStack>
+                        </MudStack>
+                        <MudChip T="string" Size="Size.Small" Class="mt-3"
+                                 Color="@(restaurant.IsOpen ? Color.Success : Color.Default)">
+                            @(restaurant.IsOpen ? "Open now" : "Closed")
+                        </MudChip>
+                    </MudCardContent>
+                    <MudCardActions>
+                        <MudButton Href="@($"restaurant/{restaurant.Id}")" Variant="Variant.Text" Color="Color.Primary">
+                            View menu
+                        </MudButton>
+                    </MudCardActions>
+                </MudCard>
+            </MudItem>
+        }
+    </MudGrid>
+
+    <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="mb-2">
+        <MudText Typo="Typo.h6">All restaurants</MudText>
+        <MudButton Variant="Variant.Text" Color="Color.Primary" OnClick="@(() => Navigation.NavigateTo("food"))">
+            See all
+        </MudButton>
+    </MudStack>
+    @foreach (var restaurant in _restaurants)
+    {
+        <RestaurantCard Restaurant="restaurant" />
+    }
+}
+
+@code {
+    private IReadOnlyList<RestaurantDto> _restaurants = [];
+    private bool _loading = true;
+    private string? _error;
+
+    private static readonly ServiceTile[] Services =
+    [
+        new("Food", Icons.Material.Filled.Restaurant, Active: true, Soon: false),
+        new("Ride", Icons.Material.Filled.TwoWheeler, Active: false, Soon: true),
+        new("Car", Icons.Material.Filled.DirectionsCar, Active: false, Soon: true),
+        new("Send", Icons.Material.Filled.LocalShipping, Active: false, Soon: true),
+        new("Groceries", Icons.Material.Filled.ShoppingBasket, Active: false, Soon: true),
+        new("Pharmacy", Icons.Material.Filled.LocalPharmacy, Active: false, Soon: true),
+        new("Spa", Icons.Material.Filled.Spa, Active: false, Soon: true),
+        new("Bills", Icons.Material.Filled.ReceiptLong, Active: false, Soon: true),
+    ];
+
+    private static string Greeting
+    {
+        get
+        {
+            var hour = DateTime.Now.Hour;
+            return hour switch
+            {
+                < 11 => "Good morning",
+                < 15 => "Good afternoon",
+                < 19 => "Good evening",
+                _ => "Good night",
+            };
+        }
+    }
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        _error = null;
+        StateHasChanged();
+
+        try
+        {
+            _restaurants = await Api.GetRestaurantsAsync();
+        }
+        catch (Exception ex) when (ex is HttpRequestException or ApiException or TaskCanceledException)
+        {
+            _error = ex is ApiException ? ex.Message : "Could not reach the kitchen. Check that Demo.Api is running.";
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private void SelectService(ServiceTile service)
+    {
+        if (service.Active)
+        {
+            Navigation.NavigateTo("food");
+            return;
+        }
+
+        Snackbar.Add($"{service.Name} is coming soon to FoodHub.", Severity.Normal);
+    }
+
+    private sealed record ServiceTile(string Name, string Icon, bool Active, bool Soon);
+}

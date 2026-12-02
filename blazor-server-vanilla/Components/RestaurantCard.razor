@@ -1,0 +1,28 @@
+<MudCard Outlined="true" Class="mb-3">
+    <MudCardContent>
+        <MudText Typo="Typo.h6">@Restaurant.Name</MudText>
+        <MudText Typo="Typo.body2" Color="Color.Secondary">
+            @Restaurant.Cuisine · ★ @Display.Rating(Restaurant.Rating)
+        </MudText>
+        @if (!string.IsNullOrWhiteSpace(Restaurant.Description))
+        {
+            <MudText Typo="Typo.body2" Class="mt-2">@Restaurant.Description</MudText>
+        }
+        <MudStack Row="true" Spacing="2" Class="mt-3">
+            <MudChip T="string" Size="Size.Small" Color="@(Restaurant.IsOpen ? Color.Success : Color.Default)">
+                @(Restaurant.IsOpen ? "Open" : "Closed")
+            </MudChip>
+            <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">@Restaurant.Cuisine</MudChip>
+        </MudStack>
+    </MudCardContent>
+    <MudCardActions>
+        <MudButton Href="@($"restaurant/{Restaurant.Id}")" Variant="Variant.Text" Color="Color.Primary">
+            View menu
+        </MudButton>
+    </MudCardActions>
+</MudCard>
+
+@code {
+    [Parameter, EditorRequired]
+    public RestaurantDto Restaurant { get; set; } = null!;
+}
