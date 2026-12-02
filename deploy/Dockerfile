@@ -20,26 +20,23 @@ RUN apt-get update \
 FROM sdk AS build-api
 WORKDIR /src
 COPY . .
-RUN --mount=type=cache,target=/root/.nuget/packages \
-    dotnet publish Demo.Api/Demo.Api.csproj -c Release -o /out/api
-
-FROM sdk AS build-seeder
-WORKDIR /src
-COPY . .
-RUN --mount=type=cache,target=/root/.nuget/packages \
-    dotnet publish Demo.Seeder/Demo.Seeder.csproj -c Release -o /out/seeder
+# Publish sequentially. Two parallel stages sharing the same NuGet cache mount
+# raced and corrupted the cache on GitHub Actions.
+RUN --mount=type=cache,target=/root/.nuget/packages,sharing=locked \
+    dotnet publish Demo.Api/Demo.Api.csproj -c Release -o /out/api \
+    && dotnet publish Demo.Seeder/Demo.Seeder.csproj -c Release -o /out/seeder
 
 FROM sdk AS build-blazor-server
 WORKDIR /src
 COPY . .
-RUN --mount=type=cache,target=/root/.nuget/packages \
+RUN --mount=type=cache,target=/root/.nuget/packages,sharing=locked \
     dotnet publish BlazorServer/BlazorServer.csproj -c Release -o /out
 
 FROM sdk AS build-blazor-auto
 ARG PUBLIC_API_BASE_URL=https://mobile-eval.suryapamenang.com/api/
 WORKDIR /src
 COPY . .
-RUN --mount=type=cache,target=/root/.nuget/packages \
+RUN --mount=type=cache,target=/root/.nuget/packages,sharing=locked \
     dotnet publish BlazorAuto/BlazorAuto/BlazorAuto.csproj -c Release -o /out
 RUN find /out/wwwroot -name appsettings.json -exec sed -i "s|http://localhost:5231|${PUBLIC_API_BASE_URL}|" {} +
 
@@ -48,7 +45,7 @@ ARG APP_BASE_PATH=/blazor-wasm/
 ARG PUBLIC_API_BASE_URL=https://mobile-eval.suryapamenang.com/api/
 WORKDIR /src
 COPY . .
-RUN --mount=type=cache,target=/root/.nuget/packages \
+RUN --mount=type=cache,target=/root/.nuget/packages,sharing=locked \
     dotnet publish BlazorWasmPWA/BlazorWasmPWA.csproj -c Release -o /out
 RUN set -eux; \
     APP_BASE_PATH="${APP_BASE_PATH%/}/"; \
@@ -60,7 +57,7 @@ FROM wasm-sdk AS build-avalonia-browser
 ARG APP_BASE_PATH=/avalonia/
 WORKDIR /src
 COPY . .
-RUN --mount=type=cache,target=/root/.nuget/packages \
+RUN --mount=type=cache,target=/root/.nuget/packages,sharing=locked \
     dotnet publish Avalonia/Avalonia.Browser/Avalonia.Browser.csproj -c Release -o /out
 RUN set -eux; \
     APP_BASE_PATH="${APP_BASE_PATH%/}/"; \
@@ -69,7 +66,7 @@ RUN set -eux; \
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS api
 WORKDIR /app/api
 COPY --from=build-api /out/api ./
-COPY --from=build-seeder /out/seeder /app/seeder
+COPY --from=build-api /out/seeder /app/seeder
 ENV ASPNETCORE_URLS=http://+:8080
 EXPOSE 8080
 USER app
