@@ -90,6 +90,8 @@ The demo is deployed on the internal Kubernetes cluster at
 | `/blazor-auto/` | Blazor Auto |
 | `/avalonia/` | Avalonia Browser |
 | `/api/` | `Demo.Api` |
+| `/docs/` | Scalar API reference |
+| `/docs/openapi/v1.json` | OpenAPI document |
 
 The API serves root paths (`/restaurants`, `/orders`); the gateway exposes them
 under `/api` and strips the prefix. Browser clients use

@@ -5,6 +5,10 @@ using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// The gateway exposes the API under /api. Scalar needs this to build the
+// "try it" requests; locally the prefix is empty.
+var publicApiPrefix = (builder.Configuration["PublicApiPrefix"] ?? string.Empty).TrimEnd('/');
+
 builder.Services.AddOpenApi();
 
 var connectionString = builder.Configuration.GetConnectionString("DemoDb")
@@ -23,11 +27,17 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
-if (app.Environment.IsDevelopment())
+// The docs are intentionally available in every environment so the demo
+// preview can expose them. The gateway serves this from /docs.
+app.MapOpenApi("/docs/openapi/{documentName}.json");
+app.MapScalarApiReference("/docs", options =>
 {
-    app.MapOpenApi();
-    app.MapScalarApiReference();
-}
+    options.WithOpenApiRoutePattern("/docs/openapi/{documentName}.json");
+    if (publicApiPrefix.Length > 0)
+    {
+        options.AddServer(publicApiPrefix);
+    }
+});
 
 app.UseCors();
 
@@ -35,8 +45,8 @@ app.MapGet("/", () => Results.Ok(new
 {
     name = "Demo.Api",
     description = "Restaurant and menu ordering demo API.",
-    docs = "/scalar/v1",
-    openApi = "/openapi/v1.json",
+    docs = "/docs",
+    openApi = "/docs/openapi/v1.json",
 }));
 
 app.MapRestaurantEndpoints();
