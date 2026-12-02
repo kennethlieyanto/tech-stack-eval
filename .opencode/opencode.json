@@ -16,5 +16,11 @@
               "url": "https://docs-mcp.avaloniaui.net/mcp"
             }
         }
+    },
+    "references": {
+        "kubernetes-gitops": {
+            "repository": "git@github.com:kennethl-sp/kubernetes-gitops.git",
+            "branch": "main"
+        }
     }
 }
