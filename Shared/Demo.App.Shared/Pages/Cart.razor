@@ -8,7 +8,7 @@
 <div class="page">
     <PageHeader Title="Your cart"
                 Subtitle="@(CartStore.IsEmpty ? "Nothing here yet" : CartStore.RestaurantName)"
-                BackUrl="@(CartStore.IsEmpty ? "/" : "food")">
+                BackUrl="@(CartStore.IsEmpty ? "./" : "food")">
         <Actions>
             @if (!CartStore.IsEmpty)
             {
