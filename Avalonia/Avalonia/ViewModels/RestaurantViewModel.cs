@@ -178,6 +178,7 @@ public partial class RestaurantViewModel : PageViewModelBase
                 IsBlocked = !restaurant.IsOpen,
             }));
             ApplyCategory();
+            IsLoading = false;
 
             await Task.WhenAll(_allMenu.Select(async item =>
             {

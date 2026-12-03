@@ -5,52 +5,65 @@
              x:DataType="vm:ProfileViewModel"
              x:CompileBindings="True">
 
-    <ScrollViewer VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel>
+    <ScrollViewer HorizontalContentAlignment="Stretch" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <Grid MaxWidth="1100" HorizontalAlignment="Stretch" Margin="32,28,32,40" ColumnDefinitions="340,*">
 
-            <Border Background="{StaticResource FhHeroBrush}" CornerRadius="0,0,30,30" Padding="18,24,18,26">
-                <StackPanel>
-                    <StackPanel Orientation="Horizontal" Spacing="13">
-                        <Border Width="62" Height="62" CornerRadius="20" Background="White">
-                            <TextBlock Text="FH" FontSize="18" FontWeight="ExtraBold" Foreground="{StaticResource FhPrimary}"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
-                        <StackPanel Spacing="2" VerticalAlignment="Center">
-                            <TextBlock Text="FoodHub Guest" Classes="h2 white" />
-                            <TextBlock Text="guest@foodhub.demo · Kemang, Jakarta" Foreground="#D9FFFFFF" FontSize="11" />
+            <StackPanel Grid.Column="0" Spacing="16">
+                <Border Background="{StaticResource FhHeroBrush}" CornerRadius="28" Padding="24" BoxShadow="0 16 36 0 #2E8F3B25">
+                    <StackPanel Spacing="0">
+                        <StackPanel Orientation="Horizontal" Spacing="14">
+                            <Border Width="66" Height="66" CornerRadius="21" Background="White">
+                                <TextBlock Text="FH" FontSize="19" FontWeight="ExtraBold" Foreground="{StaticResource FhPrimary}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <StackPanel Spacing="2" VerticalAlignment="Center">
+                                <TextBlock Text="FoodHub Guest" FontSize="20" FontWeight="ExtraBold" Foreground="White" />
+                                <TextBlock Text="guest@foodhub.demo" Foreground="#D9FFFFFF" FontSize="11" />
+                                <TextBlock Text="Kemang, Jakarta" Foreground="#B8FFFFFF" FontSize="10" />
+                            </StackPanel>
                         </StackPanel>
+
+                        <Grid ColumnDefinitions="*,*,*" Margin="0,22,0,0">
+                            <Border Background="#24FFFFFF" CornerRadius="15" Padding="8" Margin="0,0,4,0">
+                                <StackPanel HorizontalAlignment="Center">
+                                    <TextBlock Text="{Binding OrderCountText}" FontSize="20" FontWeight="ExtraBold" Foreground="White" HorizontalAlignment="Center" />
+                                    <TextBlock Text="Orders" FontSize="9" Foreground="#CFFFFFFF" HorizontalAlignment="Center" />
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="1" Background="#24FFFFFF" CornerRadius="15" Padding="8" Margin="4,0">
+                                <StackPanel HorizontalAlignment="Center">
+                                    <TextBlock Text="3" FontSize="20" FontWeight="ExtraBold" Foreground="White" HorizontalAlignment="Center" />
+                                    <TextBlock Text="Favourites" FontSize="9" Foreground="#CFFFFFFF" HorizontalAlignment="Center" />
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="2" Background="#24FFFFFF" CornerRadius="15" Padding="8" Margin="4,0,0,0">
+                                <StackPanel HorizontalAlignment="Center">
+                                    <TextBlock Text="240" FontSize="20" FontWeight="ExtraBold" Foreground="White" HorizontalAlignment="Center" />
+                                    <TextBlock Text="Points" FontSize="9" Foreground="#CFFFFFFF" HorizontalAlignment="Center" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
                     </StackPanel>
+                </Border>
 
-                    <Grid ColumnDefinitions="*,*,*" Margin="0,20,0,0">
-                        <Border Background="#24FFFFFF" CornerRadius="15" Padding="8" Margin="0,0,4,0">
-                            <StackPanel HorizontalAlignment="Center">
-                                <TextBlock Text="{Binding OrderCountText}" FontSize="18" FontWeight="ExtraBold" Foreground="White" HorizontalAlignment="Center" />
-                                <TextBlock Text="Orders" FontSize="9" Foreground="#CFFFFFFF" HorizontalAlignment="Center" />
-                            </StackPanel>
+                <Border Classes="card" Padding="18">
+                    <StackPanel Spacing="7">
+                        <Border Classes="pill" Background="{StaticResource FhPrimarySoft}" Padding="9,4" HorizontalAlignment="Left">
+                            <TextBlock Text="FoodHub demo" FontSize="9" FontWeight="ExtraBold" Foreground="{StaticResource FhPrimaryDark}" />
                         </Border>
-                        <Border Grid.Column="1" Background="#24FFFFFF" CornerRadius="15" Padding="8" Margin="4,0">
-                            <StackPanel HorizontalAlignment="Center">
-                                <TextBlock Text="3" FontSize="18" FontWeight="ExtraBold" Foreground="White" HorizontalAlignment="Center" />
-                                <TextBlock Text="Favourites" FontSize="9" Foreground="#CFFFFFFF" HorizontalAlignment="Center" />
-                            </StackPanel>
-                        </Border>
-                        <Border Grid.Column="2" Background="#24FFFFFF" CornerRadius="15" Padding="8" Margin="4,0,0,0">
-                            <StackPanel HorizontalAlignment="Center">
-                                <TextBlock Text="240" FontSize="18" FontWeight="ExtraBold" Foreground="White" HorizontalAlignment="Center" />
-                                <TextBlock Text="Points" FontSize="9" Foreground="#CFFFFFFF" HorizontalAlignment="Center" />
-                            </StackPanel>
-                        </Border>
-                    </Grid>
-                </StackPanel>
-            </Border>
+                        <TextBlock Text="Super-app playground" FontSize="13" FontWeight="Bold" />
+                        <TextBlock Text="Blazor Server, WASM, Auto and Avalonia · v1.0.0" Classes="tiny" TextWrapping="Wrap" />
+                        <TextBlock Text="Consumes Demo.Api on port 5231" Classes="tiny" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
 
-            <StackPanel Margin="18,20,18,26" Spacing="16">
-
-                <StackPanel Spacing="8">
-                    <TextBlock Text="Account" Classes="section" />
+            <StackPanel Grid.Column="1" Margin="24,0,0,0" Spacing="20">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="Account" Classes="section" FontSize="20" />
                     <Border Classes="card" Padding="0" ClipToBounds="True">
                         <StackPanel>
-                            <Button Classes="plain" Padding="14" Command="{Binding ComingSoonCommand}" CommandParameter="Saved addresses">
+                            <Button Classes="plain" Padding="16" Command="{Binding ComingSoonCommand}" CommandParameter="Saved addresses">
                                 <Grid ColumnDefinitions="40,*,Auto">
                                     <Border Width="38" Height="38" CornerRadius="12" Background="{StaticResource FhPrimarySoft}">
                                         <PathIcon Data="M12,2C8.13,2 5,5.13 5,9C5,14.25 12,22 12,22C12,22 19,14.25 19,9C19,5.13 15.87,2 12,2M12,11.5A2.5,2.5 0 0,1 9.5,9A2.5,2.5 0 0,1 12,6.5A2.5,2.5 0 0,1 14.5,9A2.5,2.5 0 0,1 12,11.5Z"
@@ -58,15 +71,15 @@
                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </Border>
                                     <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" Spacing="1">
-                                        <TextBlock Text="Saved addresses" FontSize="12" FontWeight="SemiBold" />
+                                        <TextBlock Text="Saved addresses" FontSize="13" FontWeight="SemiBold" />
                                         <TextBlock Text="Home, office and more" Classes="tiny" />
                                     </StackPanel>
                                     <PathIcon Grid.Column="2" Data="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"
                                               Foreground="{StaticResource FhFaint}" Width="16" Height="16" VerticalAlignment="Center" />
                                 </Grid>
                             </Button>
-                            <Border Height="1" Background="{StaticResource FhLine}" Margin="54,0,0,0" />
-                            <Button Classes="plain" Padding="14" Command="{Binding ComingSoonCommand}" CommandParameter="Payment methods">
+                            <Border Height="1" Background="{StaticResource FhLine}" Margin="56,0,0,0" />
+                            <Button Classes="plain" Padding="16" Command="{Binding ComingSoonCommand}" CommandParameter="Payment methods">
                                 <Grid ColumnDefinitions="40,*,Auto">
                                     <Border Width="38" Height="38" CornerRadius="12" Background="{StaticResource FhPrimarySoft}">
                                         <PathIcon Data="M20,8H4V6H20M20,18H4V12H20M20,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V6C22,4.89 21.1,4 20,4Z"
@@ -74,15 +87,15 @@
                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </Border>
                                     <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" Spacing="1">
-                                        <TextBlock Text="Payment methods" FontSize="12" FontWeight="SemiBold" />
+                                        <TextBlock Text="Payment methods" FontSize="13" FontWeight="SemiBold" />
                                         <TextBlock Text="Cards, e-wallet and cash" Classes="tiny" />
                                     </StackPanel>
                                     <PathIcon Grid.Column="2" Data="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"
                                               Foreground="{StaticResource FhFaint}" Width="16" Height="16" VerticalAlignment="Center" />
                                 </Grid>
                             </Button>
-                            <Border Height="1" Background="{StaticResource FhLine}" Margin="54,0,0,0" />
-                            <Button Classes="plain" Padding="14" Command="{Binding ComingSoonCommand}" CommandParameter="Vouchers and promos">
+                            <Border Height="1" Background="{StaticResource FhLine}" Margin="56,0,0,0" />
+                            <Button Classes="plain" Padding="16" Command="{Binding ComingSoonCommand}" CommandParameter="Vouchers and promos">
                                 <Grid ColumnDefinitions="40,*,Auto">
                                     <Border Width="38" Height="38" CornerRadius="12" Background="{StaticResource FhPrimarySoft}">
                                         <PathIcon Data="M21.41,11.58L12.41,2.58C12.05,2.22 11.55,2 11,2H4A2,2 0 0,0 2,4V11C2,11.55 2.22,12.05 2.58,12.41L11.58,21.41C11.95,21.77 12.45,22 13,22C13.55,22 14.05,21.77 14.41,21.41L21.41,14.41C21.78,14.05 22,13.55 22,13C22,12.45 21.77,11.95 21.41,11.58M5.5,7A1.5,1.5 0 0,1 4,5.5A1.5,1.5 0 0,1 5.5,4A1.5,1.5 0 0,1 7,5.5A1.5,1.5 0 0,1 5.5,7Z"
@@ -90,7 +103,7 @@
                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </Border>
                                     <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" Spacing="1">
-                                        <TextBlock Text="Vouchers &amp; promos" FontSize="12" FontWeight="SemiBold" />
+                                        <TextBlock Text="Vouchers &amp; promos" FontSize="13" FontWeight="SemiBold" />
                                         <TextBlock Text="3 rewards waiting for you" Classes="tiny" />
                                     </StackPanel>
                                     <PathIcon Grid.Column="2" Data="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"
@@ -101,11 +114,11 @@
                     </Border>
                 </StackPanel>
 
-                <StackPanel Spacing="8">
-                    <TextBlock Text="Support" Classes="section" />
+                <StackPanel Spacing="10">
+                    <TextBlock Text="Support" Classes="section" FontSize="20" />
                     <Border Classes="card" Padding="0" ClipToBounds="True">
                         <StackPanel>
-                            <Button Classes="plain" Padding="14" Command="{Binding OpenOrdersCommand}">
+                            <Button Classes="plain" Padding="16" Command="{Binding OpenOrdersCommand}">
                                 <Grid ColumnDefinitions="40,*,Auto">
                                     <Border Width="38" Height="38" CornerRadius="12" Background="{StaticResource FhPrimarySoft}">
                                         <PathIcon Data="M6,2H18A2,2 0 0,1 20,4V20L18,19L16,20L14,19L12,20L10,19L8,20L6,19L4,20V4A2,2 0 0,1 6,2M7,5V7H17V5H7M7,9V11H17V9H7M7,13V15H14V13H7Z"
@@ -113,15 +126,15 @@
                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </Border>
                                     <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" Spacing="1">
-                                        <TextBlock Text="My orders" FontSize="12" FontWeight="SemiBold" />
+                                        <TextBlock Text="My orders" FontSize="13" FontWeight="SemiBold" />
                                         <TextBlock Text="Track active and past orders" Classes="tiny" />
                                     </StackPanel>
                                     <PathIcon Grid.Column="2" Data="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"
                                               Foreground="{StaticResource FhFaint}" Width="16" Height="16" VerticalAlignment="Center" />
                                 </Grid>
                             </Button>
-                            <Border Height="1" Background="{StaticResource FhLine}" Margin="54,0,0,0" />
-                            <Button Classes="plain" Padding="14" Command="{Binding ComingSoonCommand}" CommandParameter="Help center">
+                            <Border Height="1" Background="{StaticResource FhLine}" Margin="56,0,0,0" />
+                            <Button Classes="plain" Padding="16" Command="{Binding ComingSoonCommand}" CommandParameter="Help center">
                                 <Grid ColumnDefinitions="40,*,Auto">
                                     <Border Width="38" Height="38" CornerRadius="12" Background="{StaticResource FhPrimarySoft}">
                                         <PathIcon Data="M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2M12,17A1.5,1.5 0 0,0 10.5,18.5A1.5,1.5 0 0,0 12,20A1.5,1.5 0 0,0 13.5,18.5A1.5,1.5 0 0,0 12,17M12,5A4,4 0 0,0 8,9H10A2,2 0 0,1 12,7A2,2 0 0,1 14,9C14,10.17 13.17,10.5 12.25,11.17C11.5,11.72 11,12.5 11,13.5V14H13V13.5C13,12.92 13.33,12.5 14.08,11.91C15.05,11.16 16,10.42 16,9A4,4 0 0,0 12,5Z"
@@ -129,15 +142,15 @@
                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </Border>
                                     <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" Spacing="1">
-                                        <TextBlock Text="Help center" FontSize="12" FontWeight="SemiBold" />
+                                        <TextBlock Text="Help center" FontSize="13" FontWeight="SemiBold" />
                                         <TextBlock Text="FAQs and live chat" Classes="tiny" />
                                     </StackPanel>
                                     <PathIcon Grid.Column="2" Data="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"
                                               Foreground="{StaticResource FhFaint}" Width="16" Height="16" VerticalAlignment="Center" />
                                 </Grid>
                             </Button>
-                            <Border Height="1" Background="{StaticResource FhLine}" Margin="54,0,0,0" />
-                            <Button Classes="plain" Padding="14" Command="{Binding ComingSoonCommand}" CommandParameter="Settings">
+                            <Border Height="1" Background="{StaticResource FhLine}" Margin="56,0,0,0" />
+                            <Button Classes="plain" Padding="16" Command="{Binding ComingSoonCommand}" CommandParameter="Settings">
                                 <Grid ColumnDefinitions="40,*,Auto">
                                     <Border Width="38" Height="38" CornerRadius="12" Background="{StaticResource FhPrimarySoft}">
                                         <PathIcon Data="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.04 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.04 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"
@@ -145,7 +158,7 @@
                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </Border>
                                     <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" Spacing="1">
-                                        <TextBlock Text="Settings" FontSize="12" FontWeight="SemiBold" />
+                                        <TextBlock Text="Settings" FontSize="13" FontWeight="SemiBold" />
                                         <TextBlock Text="Notifications, language and privacy" Classes="tiny" />
                                     </StackPanel>
                                     <PathIcon Grid.Column="2" Data="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"
@@ -155,17 +168,7 @@
                         </StackPanel>
                     </Border>
                 </StackPanel>
-
-                <Border Classes="card" Padding="16">
-                    <StackPanel Spacing="5" HorizontalAlignment="Center">
-                        <Border Classes="pill" Background="{StaticResource FhPrimarySoft}" Padding="9,4" HorizontalAlignment="Center">
-                            <TextBlock Text="FoodHub demo" FontSize="9" FontWeight="ExtraBold" Foreground="{StaticResource FhPrimaryDark}" />
-                        </Border>
-                        <TextBlock Text="Super-app playground · Blazor Server, WASM, Auto and Avalonia" Classes="tiny" TextAlignment="Center" TextWrapping="Wrap" />
-                        <TextBlock Text="v1.0.0 · consumes Demo.Api on port 5231" Classes="tiny" TextAlignment="Center" />
-                    </StackPanel>
-                </Border>
             </StackPanel>
-        </StackPanel>
+        </Grid>
     </ScrollViewer>
 </UserControl>

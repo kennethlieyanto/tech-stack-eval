@@ -5,115 +5,125 @@
              x:DataType="vm:OrderDetailViewModel"
              x:CompileBindings="True">
 
-    <ScrollViewer VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel>
+    <ScrollViewer HorizontalContentAlignment="Stretch" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <Grid MaxWidth="1100" HorizontalAlignment="Stretch" Margin="32,28,32,40" RowDefinitions="Auto,Auto">
 
-            <Grid Margin="12,12,12,0" ColumnDefinitions="Auto,*,Auto">
+            <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto">
                 <Button Classes="iconbtn" Command="{Binding BackCommand}">
                     <PathIcon Data="M20,11V13H8L13.5,18.5L12.08,19.92L4.16,12L12.08,4.08L13.5,5.5L8,11H20Z"
                               Foreground="{StaticResource FhInk}" Width="20" Height="20" />
                 </Button>
-                <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center" Spacing="1">
-                    <TextBlock Text="{Binding OrderNumberText}" Classes="h2" />
-                    <TextBlock Text="{Binding RestaurantName}" Classes="caption" />
+                <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Text="{Binding OrderNumberText}" Classes="h1" FontSize="32" />
+                    <TextBlock Text="{Binding RestaurantName}" Classes="caption" FontSize="13" />
                 </StackPanel>
-                <Button Grid.Column="2" Classes="iconbtn" Command="{Binding RefreshCommand}">
+                <Button Grid.Column="2" Classes="iconbtn" Command="{Binding RefreshCommand}" VerticalAlignment="Center">
                     <PathIcon Data="M17.65,6.35C16.2,4.9 14.21,4 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C15.73,20 18.84,17.45 19.73,14H17.65C16.83,16.33 14.61,18 12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6C13.66,6 15.14,6.69 16.22,7.78L13,11H20V4L17.65,6.35Z"
                               Foreground="{StaticResource FhInk}" Width="20" Height="20" />
                 </Button>
             </Grid>
 
-            <ProgressBar IsIndeterminate="True" IsVisible="{Binding ShowLoading}" Margin="18,20,18,0" />
+            <Grid Grid.Row="1" ColumnDefinitions="*,340" Margin="0,24,0,0">
+                <StackPanel Grid.Column="0" Margin="0,0,24,0" Spacing="16">
+                    <ProgressBar IsIndeterminate="True" IsVisible="{Binding ShowLoading}" />
+                    <Border Classes="card" IsVisible="{Binding HasError}" Padding="22">
+                        <StackPanel Spacing="9">
+                            <TextBlock Text="Order unavailable" FontWeight="Bold" FontSize="16" />
+                            <TextBlock Text="{Binding Error}" Classes="caption" TextWrapping="Wrap" />
+                            <Button Classes="secondary" Command="{Binding RefreshCommand}" Content="Try again" HorizontalAlignment="Left" />
+                        </StackPanel>
+                    </Border>
 
-            <StackPanel IsVisible="{Binding HasError}" Margin="18" Spacing="10">
-                <Border Classes="card" Padding="18">
-                    <StackPanel Spacing="8">
-                        <TextBlock Text="Order unavailable" FontWeight="Bold" />
-                        <TextBlock Text="{Binding Error}" Classes="caption" TextWrapping="Wrap" />
-                        <Button Classes="secondary" Command="{Binding RefreshCommand}" Content="Try again" HorizontalAlignment="Left" />
-                    </StackPanel>
-                </Border>
-            </StackPanel>
+                    <StackPanel IsVisible="{Binding ShowContent}" Spacing="16">
+                        <Border Classes="card" Padding="24">
+                            <StackPanel Spacing="16">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel Spacing="2">
+                                        <TextBlock Text="{Binding RestaurantName}" Classes="section" FontSize="20" />
+                                        <TextBlock Text="{Binding CreatedText}" Classes="tiny" />
+                                    </StackPanel>
+                                    <Border Grid.Column="1" Classes="pill" Background="{Binding StatusBackground}" Padding="10,4" VerticalAlignment="Top">
+                                        <TextBlock Text="{Binding StatusText}" FontSize="10" FontWeight="ExtraBold" Foreground="{Binding StatusForeground}" />
+                                    </Border>
+                                </Grid>
 
-            <StackPanel IsVisible="{Binding ShowContent}" Margin="18,16,18,24" Spacing="14">
+                                <Border IsVisible="{Binding IsCancelled}" Background="#FFE7E7" CornerRadius="12" Padding="14,10">
+                                    <TextBlock Text="This order was cancelled." Foreground="#A52A2A" FontSize="12" />
+                                </Border>
 
-                <Border Classes="card">
-                    <StackPanel Spacing="10">
-                        <Grid ColumnDefinitions="*,Auto">
-                            <StackPanel Spacing="1">
-                                <TextBlock Text="{Binding RestaurantName}" Classes="section" />
-                                <TextBlock Text="{Binding CreatedText}" Classes="tiny" />
+                                <ItemsControl ItemsSource="{Binding Steps}" IsVisible="{Binding !IsCancelled}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:TimelineStep">
+                                            <Grid ColumnDefinitions="28,*" Margin="0,0,0,16">
+                                                <Border Width="22" Height="22" CornerRadius="999" Background="{Binding DotBrush}"
+                                                        VerticalAlignment="Top" Margin="0,2,0,0">
+                                                    <TextBlock Text="{Binding DotText}" Foreground="White" FontSize="11" FontWeight="Bold"
+                                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                                </Border>
+                                                <StackPanel Grid.Column="1" Spacing="2">
+                                                    <TextBlock Text="{Binding Label}" FontSize="13" FontWeight="Bold" />
+                                                    <TextBlock Text="{Binding Hint}" Classes="tiny" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
                             </StackPanel>
-                            <Border Grid.Column="1" Classes="pill" Background="{Binding StatusBackground}" Padding="9,4" VerticalAlignment="Top">
-                                <TextBlock Text="{Binding StatusText}" FontSize="9" FontWeight="ExtraBold" Foreground="{Binding StatusForeground}" />
-                            </Border>
-                        </Grid>
-
-                        <Border IsVisible="{Binding IsCancelled}" Background="#FFE7E7" CornerRadius="12" Padding="12,9">
-                            <TextBlock Text="This order was cancelled." Foreground="#A52A2A" FontSize="11" />
                         </Border>
 
-                        <ItemsControl ItemsSource="{Binding Steps}" IsVisible="{Binding !IsCancelled}" Margin="0,6,0,0">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="vm:TimelineStep">
-                                    <Grid ColumnDefinitions="24,*" Margin="0,0,0,14">
-                                        <Border Width="20" Height="20" CornerRadius="999" Background="{Binding DotBrush}"
-                                                VerticalAlignment="Top" Margin="0,2,0,0">
-                                            <TextBlock Text="{Binding DotText}" Foreground="White" FontSize="10" FontWeight="Bold"
-                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                        </Border>
-                                        <StackPanel Grid.Column="1" Spacing="1">
-                                            <TextBlock Text="{Binding Label}" FontSize="12" FontWeight="Bold" />
-                                            <TextBlock Text="{Binding Hint}" Classes="tiny" />
-                                        </StackPanel>
-                                    </Grid>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
+                        <Border Classes="card" Padding="24">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="Items" Classes="section" FontSize="18" />
+                                <ItemsControl ItemsSource="{Binding Items}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:OrderLineViewModel">
+                                            <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,4">
+                                                <TextBlock Text="{Binding SummaryText}" Classes="caption" TextWrapping="Wrap" />
+                                                <TextBlock Grid.Column="1" Text="{Binding LineTotalText}" Classes="caption" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <Border Height="1" Background="{StaticResource FhLine}" Margin="0,6,0,6" />
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="{Binding ItemCountText}" Classes="caption" />
+                                    <TextBlock Grid.Column="1" Text="{Binding TotalText}" FontSize="22" FontWeight="ExtraBold"
+                                               Foreground="{StaticResource FhPrimary}" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
-                </Border>
+                </StackPanel>
 
-                <Border Classes="card">
-                    <StackPanel Spacing="6">
-                        <TextBlock Text="Items" Classes="section" Margin="0,0,0,4" />
-                        <ItemsControl ItemsSource="{Binding Items}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="vm:OrderLineViewModel">
-                                    <Grid ColumnDefinitions="*,Auto" Margin="0,3,0,0">
-                                        <TextBlock Text="{Binding SummaryText}" Classes="caption" TextWrapping="Wrap" />
-                                        <TextBlock Grid.Column="1" Text="{Binding LineTotalText}" Classes="caption" />
-                                    </Grid>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                        <Border Height="1" Background="{StaticResource FhLine}" Margin="0,7,0,7" />
-                        <Grid ColumnDefinitions="*,Auto">
-                            <TextBlock Text="{Binding ItemCountText}" Classes="caption" />
-                            <TextBlock Grid.Column="1" Text="{Binding TotalText}" FontSize="16" FontWeight="ExtraBold" Foreground="{StaticResource FhPrimary}" />
-                        </Grid>
-                    </StackPanel>
-                </Border>
+                <StackPanel Grid.Column="1" Spacing="16">
+                    <Border Classes="card" Padding="20">
+                        <StackPanel Spacing="9">
+                            <TextBlock Text="Details" Classes="section" FontSize="18" />
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="Customer" Classes="caption" />
+                                <TextBlock Grid.Column="1" Text="{Binding CustomerName}" Classes="caption" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="Table" Classes="caption" />
+                                <TextBlock Grid.Column="1" Text="{Binding TableText}" Classes="caption" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding HasNotes}">
+                                <TextBlock Text="Notes" Classes="caption" />
+                                <TextBlock Grid.Column="1" Text="{Binding Notes}" Classes="caption" TextAlignment="Right"
+                                           MaxWidth="210" TextWrapping="Wrap" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
 
-                <Border Classes="card">
-                    <StackPanel Spacing="6">
-                        <TextBlock Text="Details" Classes="section" Margin="0,0,0,4" />
-                        <Grid ColumnDefinitions="*,Auto">
-                            <TextBlock Text="Customer" Classes="caption" />
-                            <TextBlock Grid.Column="1" Text="{Binding CustomerName}" Classes="caption" />
-                        </Grid>
-                        <Grid ColumnDefinitions="*,Auto">
-                            <TextBlock Text="Table" Classes="caption" />
-                            <TextBlock Grid.Column="1" Text="{Binding TableText}" Classes="caption" />
-                        </Grid>
-                        <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding HasNotes}">
-                            <TextBlock Text="Notes" Classes="caption" />
-                            <TextBlock Grid.Column="1" Text="{Binding Notes}" Classes="caption" TextAlignment="Right" MaxWidth="220" TextWrapping="Wrap" />
-                        </Grid>
-                    </StackPanel>
-                </Border>
-
-                <Button Classes="secondary" Command="{Binding OrderAgainCommand}" Content="Order something else" />
-            </StackPanel>
-        </StackPanel>
+                    <Border Classes="card" Padding="20">
+                        <StackPanel Spacing="9">
+                            <TextBlock Text="Need something else?" Classes="section" FontSize="16" />
+                            <TextBlock Text="Start a new order from any restaurant near you." Classes="caption" TextWrapping="Wrap" />
+                            <Button Classes="secondary" Command="{Binding OrderAgainCommand}" Content="Order something else" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </Grid>
     </ScrollViewer>
 </UserControl>

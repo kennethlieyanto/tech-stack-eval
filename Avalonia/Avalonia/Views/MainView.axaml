@@ -5,114 +5,137 @@
              x:DataType="vm:ShellViewModel"
              x:CompileBindings="True">
 
-    <Grid Background="{StaticResource FhPageBackground}">
-        <Border Background="{StaticResource FhBg}" ClipToBounds="True">
-            <Grid RowDefinitions="*,Auto">
-                <ContentControl Grid.Row="0" Content="{Binding CurrentPage}" />
+    <Grid RowDefinitions="Auto,*" Background="{StaticResource FhPageBackground}">
 
-                <Border Grid.Row="1"
-                        Background="{StaticResource FhSurface}"
-                        BorderBrush="{StaticResource FhLine}"
-                        BorderThickness="0,1,0,0">
-                    <Grid RowDefinitions="Auto,58">
-                        <Grid Grid.Row="0" x:Name="NavGrid" Background="Transparent" ColumnDefinitions="*,*,*,*" Margin="8,7,8,0" PointerPressed="OnNavGridPressed">
+        <Border Grid.Row="0"
+                Background="{StaticResource FhSurface}"
+                BorderBrush="{StaticResource FhLine}"
+                BorderThickness="0,0,0,1"
+                Padding="18,12">
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Orientation="Horizontal" Spacing="11">
+                    <Border Width="38" Height="38" CornerRadius="13" Background="{StaticResource FhHeroBrush}">
+                        <TextBlock Text="FH" Foreground="White" FontSize="12" FontWeight="ExtraBold"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel Spacing="0" VerticalAlignment="Center">
+                        <TextBlock Text="FoodHub" FontSize="18" FontWeight="ExtraBold" LetterSpacing="-0.4" />
+                        <TextBlock Text="Every craving, one tap." Classes="tiny" />
+                    </StackPanel>
+                </StackPanel>
 
-                            <Button Grid.Column="0"
-                                    Classes="nav"
-                                    Classes.active="{Binding IsHomeTab}"
-                                   >
-                                <StackPanel Spacing="2">
-                                    <PathIcon Width="22" Height="22"
-                                              Classes.active="{Binding IsHomeTab}"
-                                              Data="M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z" />
-                                    <TextBlock Classes="navlabel" Classes.active="{Binding IsHomeTab}" Text="Home" />
-                                </StackPanel>
-                            </Button>
-
-                            <Button Grid.Column="1"
-                                    Classes="nav"
-                                    Classes.active="{Binding IsOrdersTab}"
-                                   >
-                                <StackPanel Spacing="2">
-                                    <PathIcon Width="22" Height="22"
-                                              Classes.active="{Binding IsOrdersTab}"
-                                              Data="M6,2H18A2,2 0 0,1 20,4V20L18,19L16,20L14,19L12,20L10,19L8,20L6,19L4,20V4A2,2 0 0,1 6,2M7,5V7H17V5H7M7,9V11H17V9H7M7,13V15H14V13H7Z" />
-                                    <TextBlock Classes="navlabel" Classes.active="{Binding IsOrdersTab}" Text="Orders" />
-                                </StackPanel>
-                            </Button>
-
-                            <Button Grid.Column="2"
-                                    Classes="nav"
-                                    Classes.active="{Binding IsCartTab}"
-                                   >
-                                <StackPanel Spacing="2">
-                                    <Grid Width="26" Height="24" HorizontalAlignment="Center">
-                                        <PathIcon Width="22" Height="22"
-                                                  HorizontalAlignment="Left"
-                                                  VerticalAlignment="Top"
-                                                  Classes.active="{Binding IsCartTab}"
-                                                  Data="M17,18C15.89,18 15,18.89 15,20A2,2 0 0,0 17,22A2,2 0 0,0 19,20C19,18.89 18.1,18 17,18M1,2V4H3L6.6,11.59L5.24,14.04C5.09,14.32 5,14.65 5,15A2,2 0 0,0 7,17H19V15H7.42A0.25,0.25 0 0,1 7.17,14.75C7.17,14.7 7.18,14.66 7.2,14.63L8.1,13H15.55C16.3,13 16.96,12.58 17.3,11.97L20.88,5.5C20.95,5.34 21,5.17 21,5A1,1 0 0,0 20,4H5.21L4.27,2M7,18C5.89,18 5,18.89 5,20A2,2 0 0,0 7,22A2,2 0 0,0 9,20C9,18.89 8.1,18 7,18Z" />
-                                        <Border IsVisible="{Binding HasCartItems}"
-                                                Background="{StaticResource FhPrimary}"
-                                                CornerRadius="999"
-                                                MinWidth="16"
-                                                Height="16"
-                                                Padding="4,0"
-                                                HorizontalAlignment="Right"
-                                                VerticalAlignment="Top"
-                                                Margin="0,-5,-7,0">
-                                            <TextBlock Text="{Binding CartCountText}"
-                                                       Foreground="White"
-                                                       FontSize="9"
-                                                       FontWeight="Bold"
-                                                       HorizontalAlignment="Center"
-                                                       VerticalAlignment="Center" />
-                                        </Border>
-                                    </Grid>
-                                    <TextBlock Classes="navlabel" Classes.active="{Binding IsCartTab}" Text="Cart" />
-                                </StackPanel>
-                            </Button>
-
-                            <Button Grid.Column="3"
-                                    Classes="nav"
-                                    Classes.active="{Binding IsProfileTab}"
-                                   >
-                                <StackPanel Spacing="2">
-                                    <PathIcon Width="22" Height="22"
-                                              Classes.active="{Binding IsProfileTab}"
-                                              Data="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z" />
-                                    <TextBlock Classes="navlabel" Classes.active="{Binding IsProfileTab}" Text="Profile" />
-                                </StackPanel>
-                            </Button>
-                        </Grid>
-
-                        <Border Grid.Row="1" Background="{StaticResource FhSurface}">
-                            <Border Width="118" Height="4"
-                                    CornerRadius="2"
-                                    Background="#E7DAD2"
-                                    HorizontalAlignment="Center"
-                                    VerticalAlignment="Center"
-                                    Margin="0,0,0,16" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <Grid Width="42" Height="42">
+                        <Button Classes="iconbtn" Command="{Binding GoCartCommand}">
+                            <PathIcon Data="M17,18C15.89,18 15,18.89 15,20A2,2 0 0,0 17,22A2,2 0 0,0 19,20C19,18.89 18.1,18 17,18M1,2V4H3L6.6,11.59L5.24,14.04C5.09,14.32 5,14.65 5,15A2,2 0 0,0 7,17H19V15H7.42A0.25,0.25 0 0,1 7.17,14.75C7.17,14.7 7.18,14.66 7.2,14.63L8.1,13H15.55C16.3,13 16.96,12.58 17.3,11.97L20.88,5.5C20.95,5.34 21,5.17 21,5A1,1 0 0,0 20,4H5.21L4.27,2M7,18C5.89,18 5,18.89 5,20A2,2 0 0,0 7,22A2,2 0 0,0 9,20C9,18.89 8.1,18 7,18Z"
+                                      Foreground="{StaticResource FhInk}" Width="20" Height="20" />
+                        </Button>
+                        <Border IsVisible="{Binding HasCartItems}"
+                                Background="{StaticResource FhPrimary}"
+                                CornerRadius="999"
+                                MinWidth="17"
+                                Height="17"
+                                Padding="4,0"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Top"
+                                Margin="0,-2,-2,0">
+                            <TextBlock Text="{Binding CartCountText}" Foreground="White" FontSize="9"
+                                       FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                     </Grid>
-                </Border>
+                    <Button Classes="iconbtn" Command="{Binding GoProfileCommand}">
+                        <TextBlock Text="FH" Foreground="{StaticResource FhPrimary}" FontSize="11" FontWeight="ExtraBold" />
+                    </Button>
+                </StackPanel>
             </Grid>
         </Border>
+
+        <Grid Grid.Row="1" ColumnDefinitions="248,*">
+            <Border Grid.Column="0"
+                    Background="{StaticResource FhSurface}"
+                    BorderBrush="{StaticResource FhLine}"
+                    BorderThickness="0,0,1,0">
+                <DockPanel Margin="14,18,14,16" LastChildFill="False">
+                    <StackPanel DockPanel.Dock="Top" Spacing="5">
+                        <TextBlock Text="MENU" FontSize="9" FontWeight="ExtraBold"
+                                   Foreground="{StaticResource FhFaint}" LetterSpacing="1.2" Margin="12,0,0,6" />
+
+                        <Border Classes="sideNavItem" Classes.active="{Binding IsHomeTab}" Tag="home" PointerPressed="OnNavPressed">
+                            <Grid ColumnDefinitions="28,*">
+                                <PathIcon Width="20" Height="20" Classes="sideIcon" Classes.active="{Binding IsHomeTab}"
+                                          Data="M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z" />
+                                <TextBlock Grid.Column="1" Text="Home" Classes="sideLabel" Classes.active="{Binding IsHomeTab}" />
+                            </Grid>
+                        </Border>
+
+                        <Border Classes="sideNavItem" Classes.active="{Binding IsFoodTab}" Tag="food" PointerPressed="OnNavPressed">
+                            <Grid ColumnDefinitions="28,*">
+                                <PathIcon Width="20" Height="20" Classes="sideIcon" Classes.active="{Binding IsFoodTab}"
+                                          Data="M8.1,13.34L3.91,9.16C2.35,7.59 2.35,5.06 3.91,3.5L14.93,14.5H11.5V20H7.5V14.5H4L8.1,13.34M14.88,11.53L20.5,5.91C21.29,5.12 21.29,3.84 20.5,3.05C19.71,2.26 18.43,2.26 17.64,3.05L12.03,8.66L14.88,11.53Z" />
+                                <TextBlock Grid.Column="1" Text="Food" Classes="sideLabel" Classes.active="{Binding IsFoodTab}" />
+                            </Grid>
+                        </Border>
+
+                        <Border Classes="sideNavItem" Classes.active="{Binding IsOrdersTab}" Tag="orders" PointerPressed="OnNavPressed">
+                            <Grid ColumnDefinitions="28,*">
+                                <PathIcon Width="20" Height="20" Classes="sideIcon" Classes.active="{Binding IsOrdersTab}"
+                                          Data="M6,2H18A2,2 0 0,1 20,4V20L18,19L16,20L14,19L12,20L10,19L8,20L6,19L4,20V4A2,2 0 0,1 6,2M7,5V7H17V5H7M7,9V11H17V9H7M7,13V15H14V13H7Z" />
+                                <TextBlock Grid.Column="1" Text="Orders" Classes="sideLabel" Classes.active="{Binding IsOrdersTab}" />
+                            </Grid>
+                        </Border>
+
+                        <Border Classes="sideNavItem" Classes.active="{Binding IsCartTab}" Tag="cart" PointerPressed="OnNavPressed">
+                            <Grid ColumnDefinitions="28,*">
+                                <Grid Width="22" Height="21" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                    <PathIcon Width="20" Height="20" Classes="sideIcon" Classes.active="{Binding IsCartTab}"
+                                              Data="M17,18C15.89,18 15,18.89 15,20A2,2 0 0,0 17,22A2,2 0 0,0 19,20C19,18.89 18.1,18 17,18M1,2V4H3L6.6,11.59L5.24,14.04C5.09,14.32 5,14.65 5,15A2,2 0 0,0 7,17H19V15H7.42A0.25,0.25 0 0,1 7.17,14.75C7.17,14.7 7.18,14.66 7.2,14.63L8.1,13H15.55C16.3,13 16.96,12.58 17.3,11.97L20.88,5.5C20.95,5.34 21,5.17 21,5A1,1 0 0,0 20,4H5.21L4.27,2M7,18C5.89,18 5,18.89 5,20A2,2 0 0,0 7,22A2,2 0 0,0 9,20C9,18.89 8.1,18 7,18Z" />
+                                    <Border IsVisible="{Binding HasCartItems}" Background="{StaticResource FhPrimary}"
+                                            CornerRadius="999" MinWidth="15" Height="15" Padding="3,0"
+                                            HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-4,-4,0">
+                                        <TextBlock Text="{Binding CartCountText}" Foreground="White" FontSize="8"
+                                                   FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                </Grid>
+                                <TextBlock Grid.Column="1" Text="Cart" Classes="sideLabel" Classes.active="{Binding IsCartTab}" />
+                            </Grid>
+                        </Border>
+
+                        <Border Classes="sideNavItem" Classes.active="{Binding IsProfileTab}" Tag="profile" PointerPressed="OnNavPressed">
+                            <Grid ColumnDefinitions="28,*">
+                                <PathIcon Width="20" Height="20" Classes="sideIcon" Classes.active="{Binding IsProfileTab}"
+                                          Data="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z" />
+                                <TextBlock Grid.Column="1" Text="Profile" Classes="sideLabel" Classes.active="{Binding IsProfileTab}" />
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+
+                    <StackPanel DockPanel.Dock="Bottom" Spacing="10">
+                        <Border Classes="card" Padding="13">
+                            <StackPanel Spacing="5">
+                                <Border Classes="pill" Background="{StaticResource FhPrimarySoft}" Padding="8,3" HorizontalAlignment="Left">
+                                    <TextBlock Text="Demo build" FontSize="8" FontWeight="ExtraBold" Foreground="{StaticResource FhPrimaryDark}" />
+                                </Border>
+                                <TextBlock Text="FoodHub on Avalonia" FontSize="11" FontWeight="Bold" />
+                                <TextBlock Text="Desktop-first · API on :5231" FontSize="9" Classes="faint" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <ContentControl Grid.Column="1" Content="{Binding CurrentPage}" />
+        </Grid>
 
         <Border IsVisible="{Binding IsToastVisible}"
                 Background="#1E1B18"
                 CornerRadius="999"
                 Padding="16,10"
-                MaxWidth="360"
+                MaxWidth="420"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Bottom"
-                Margin="16,0,16,176"
+                Margin="16,0,16,24"
                 BoxShadow="0 12 28 0 #33000000">
-            <TextBlock Text="{Binding ToastMessage}"
-                       Foreground="White"
-                       FontSize="12"
-                       FontWeight="SemiBold"
-                       TextWrapping="Wrap" />
+            <TextBlock Text="{Binding ToastMessage}" Foreground="White" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" />
         </Border>
     </Grid>
 </UserControl>

@@ -53,7 +53,7 @@ public partial class ShellViewModel : ViewModelBase
 
     public void ShowHome() => Navigate(new HomeViewModel(this), "home");
 
-    public void ShowFood() => Navigate(new FoodViewModel(this), "home");
+    public void ShowFood() => Navigate(new FoodViewModel(this), "food");
 
     public void ShowCart() => Navigate(new CartViewModel(this), "cart");
 
@@ -65,7 +65,7 @@ public partial class ShellViewModel : ViewModelBase
     public void ShowProfile() => Navigate(new ProfileViewModel(this), "profile");
 
     public void OpenRestaurant(int restaurantId) =>
-        Navigate(new RestaurantViewModel(this, restaurantId), "home");
+        Navigate(new RestaurantViewModel(this, restaurantId), "food");
 
     public void ShowOrderDetail(int orderId) =>
         Navigate(new OrderDetailViewModel(this, orderId), "orders");

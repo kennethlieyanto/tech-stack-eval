@@ -79,6 +79,7 @@ public partial class HomeViewModel : PageViewModelBase
 
             OnPropertyChanged(nameof(HasRestaurants));
             OnPropertyChanged(nameof(RestaurantCountText));
+            IsLoading = false;
 
             await Task.WhenAll(cards.Select(async card =>
             {

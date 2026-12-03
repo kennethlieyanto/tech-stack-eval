@@ -11,28 +11,29 @@ public partial class MainView : UserControl
         InitializeComponent();
     }
 
-    private void OnNavGridPressed(object? sender, PointerPressedEventArgs e)
+    private void OnNavPressed(object? sender, PointerPressedEventArgs e)
     {
-        if (DataContext is not ShellViewModel shell || sender is not Grid grid)
+        if (DataContext is not ShellViewModel shell ||
+            sender is not Border { Tag: string tab })
         {
             return;
         }
 
-        var position = e.GetPosition(grid);
-        var index = Math.Clamp((int)(position.X / (grid.Bounds.Width / 4)), 0, 3);
-
-        switch (index)
+        switch (tab)
         {
-            case 0:
+            case "home":
                 shell.ShowHome();
                 break;
-            case 1:
+            case "food":
+                shell.ShowFood();
+                break;
+            case "orders":
                 shell.ShowOrders();
                 break;
-            case 2:
+            case "cart":
                 shell.ShowCart();
                 break;
-            case 3:
+            case "profile":
                 shell.ShowProfile();
                 break;
         }

@@ -2,37 +2,20 @@
 body {
     margin: 0;
     height: 100%;
-    background:
-        radial-gradient(circle at 8% 10%, rgba(229, 72, 47, 0.13), transparent 34%),
-        radial-gradient(circle at 92% 90%, rgba(255, 176, 32, 0.12), transparent 30%),
-        #eee7e1;
+    background: #f3f0ec;
     font-family: "Inter", "Segoe UI", sans-serif;
     overflow: hidden;
 }
 
 body {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: block;
 }
 
 #out {
-    position: relative;
     width: 100%;
-    max-width: 430px;
     height: 100dvh;
     overflow: hidden;
     background: #fff8f3;
-}
-
-@media (min-width: 520px) {
-    #out {
-        height: min(924px, calc(100dvh - 36px));
-        border-radius: 34px;
-        box-shadow:
-            0 40px 90px rgba(47, 28, 18, 0.22),
-            0 8px 24px rgba(47, 28, 18, 0.10);
-    }
 }
 
 .fh-splash {

@@ -1,12 +1,14 @@
-# FoodHub — one API, four mobile clients
+# FoodHub — one API, five clients
 
 A super-app-style restaurant demo built on a single ASP.NET Core API. The home
 screen looks like Gojek/Grab (service grid, promo, nearby restaurants), but only
 the **Food** service is wired up. Every other service is a dummy tile that shows
 “coming soon” and never changes route.
 
-All clients are **mobile-only**. On a phone they fill the viewport; on desktop
-they render as a centered 430 px phone frame. No desktop responsive layout.
+The three **Blazor clients are mobile-only**. On a phone they fill the viewport;
+on desktop they render as a centered 430 px phone frame. The **Avalonia app is
+desktop-first** — resizable window, sidebar navigation and responsive content
+grids, following normal Avalonia desktop patterns.
 
 ## Clients
 
@@ -16,14 +18,15 @@ they render as a centered 430 px phone frame. No desktop responsive layout.
 | Blazor Server (Vanilla) | `blazor-server-vanilla` | http://localhost:5291 | Interactive Server, default MudBlazor |
 | Blazor WASM PWA | `BlazorWasmPWA` | http://localhost:5138 | WebAssembly + manifest/service worker |
 | Blazor Auto | `BlazorAuto/BlazorAuto` | http://localhost:5147 | Server prerender → WASM |
-| Avalonia Desktop | `Avalonia/Avalonia.Desktop` | native window | Desktop |
-| Avalonia Browser | `Avalonia/Avalonia.Browser` | http://localhost:5235 | WebAssembly |
+| Avalonia Desktop | `Avalonia/Avalonia.Desktop` | native window | Desktop-first, resizable |
+| Avalonia Browser | `Avalonia/Avalonia.Browser` | http://localhost:5235 | WebAssembly, desktop layout |
 | API | `Demo.Api` | http://localhost:5231 | ASP.NET Core minimal API |
 
 The three custom-styled Blazor hosts share one Razor UI library, so the same
 screens run on three different hosting models. `blazor-server-vanilla` mirrors
 the same FoodHub flows with stock MudBlazor components, a mobile-only shell,
-and layout-only CSS. Avalonia has a native XAML twin of the same app.
+and layout-only CSS. Avalonia has a native XAML twin of the same app with its
+own desktop shell instead of the Blazor phone frame.
 
 ## Run it
 

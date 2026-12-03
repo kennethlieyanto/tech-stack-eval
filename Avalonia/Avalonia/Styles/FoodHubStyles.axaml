@@ -152,6 +152,53 @@
         <Setter Property="Padding" Value="0" />
     </Style>
 
+
+
+    <Style Selector="Border.sideNavItem">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Padding" Value="12,10" />
+    </Style>
+
+    <Style Selector="Border.sideNavItem.active">
+        <Setter Property="Background" Value="{StaticResource FhPrimarySoft}" />
+    </Style>
+
+    <Style Selector="Button.sideNav">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Padding" Value="12,10" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Foreground" Value="{StaticResource FhMuted}" />
+    </Style>
+
+    <Style Selector="Button.sideNav.active">
+        <Setter Property="Background" Value="{StaticResource FhPrimarySoft}" />
+        <Setter Property="Foreground" Value="{StaticResource FhPrimary}" />
+    </Style>
+
+    <Style Selector="TextBlock.sideLabel">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{StaticResource FhMuted}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style Selector="TextBlock.sideLabel.active">
+        <Setter Property="Foreground" Value="{StaticResource FhPrimary}" />
+    </Style>
+
+    <Style Selector="PathIcon.sideIcon">
+        <Setter Property="Foreground" Value="{StaticResource FhFaint}" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style Selector="PathIcon.sideIcon.active">
+        <Setter Property="Foreground" Value="{StaticResource FhPrimary}" />
+    </Style>
+
     <Style Selector="Button.nav">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />

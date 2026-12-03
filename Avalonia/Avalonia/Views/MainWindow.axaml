@@ -3,12 +3,12 @@
         xmlns:views="using:Demo.Avalonia.Views"
         x:Class="Demo.Avalonia.Views.MainWindow"
         Title="FoodHub"
-        Width="430"
-        Height="920"
-        MinWidth="430"
-        MinHeight="720"
-        CanResize="False"
+        Width="1280"
+        Height="840"
+        MinWidth="1000"
+        MinHeight="700"
+        CanResize="True"
         WindowStartupLocation="CenterScreen"
-        Background="{StaticResource FhPageBackground}">
+        Background="{StaticResource FhBg}">
     <views:MainView />
 </Window>

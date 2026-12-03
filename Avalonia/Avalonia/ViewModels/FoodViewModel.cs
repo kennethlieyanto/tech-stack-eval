@@ -104,6 +104,7 @@ public partial class FoodViewModel : PageViewModelBase
             _all.Clear();
             _all.AddRange(restaurants.Select(item => new RestaurantCardViewModel(item)));
             ApplyFilter();
+            IsLoading = false;
 
             await Task.WhenAll(_all.Select(async card =>
             {
