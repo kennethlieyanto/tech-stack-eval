@@ -23,7 +23,7 @@
 <MudGrid Class="mb-4">
     @foreach (var service in Services)
     {
-        <MudItem xs="3" sm="2">
+        <MudItem xs="3">
             <MudButton Variant="Variant.Text"
                        Color="Color.Default"
                        FullWidth="true"
@@ -74,7 +74,7 @@ else
     <MudGrid Class="mb-4">
         @foreach (var restaurant in _restaurants.Take(4))
         {
-            <MudItem xs="12" sm="6">
+            <MudItem xs="12">
                 <MudCard Outlined="true">
                     <MudCardContent>
                         <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">

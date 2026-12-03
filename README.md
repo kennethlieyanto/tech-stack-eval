@@ -22,8 +22,8 @@ they render as a centered 430 px phone frame. No desktop responsive layout.
 
 The three custom-styled Blazor hosts share one Razor UI library, so the same
 screens run on three different hosting models. `blazor-server-vanilla` mirrors
-the same FoodHub flows with stock MudBlazor components and no custom CSS.
-Avalonia has a native XAML twin of the same app.
+the same FoodHub flows with stock MudBlazor components, a mobile-only shell,
+and layout-only CSS. Avalonia has a native XAML twin of the same app.
 
 ## Run it
 
@@ -74,7 +74,7 @@ Demo.Api / Demo.Data / Demo.Seeder   single restaurant + order API
 Shared/Demo.ApiClient                DTOs and typed HttpClient used by all four clients
 Shared/Demo.App.Shared               shared MudBlazor mobile UI for the Blazor hosts
 BlazorServer                         Blazor Server host
-blazor-server-vanilla                Blazor Server host with vanilla MudBlazor styling
+blazor-server-vanilla                Mobile-only Blazor Server host with vanilla MudBlazor and layout-only CSS
 BlazorWasmPWA                        Blazor WASM host with PWA manifest/service worker
 BlazorAuto                           Blazor Auto host (server + client projects)
 Avalonia/Avalonia                    native Avalonia UI, view models and API client

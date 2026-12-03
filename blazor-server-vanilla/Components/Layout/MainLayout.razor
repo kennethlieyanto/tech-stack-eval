@@ -1,5 +1,4 @@
 @inherits LayoutComponentBase
-@inject NavigationManager Navigation
 @inject CartState Cart
 @implements IDisposable
 
@@ -8,46 +7,33 @@
 <MudDialogProvider />
 <MudSnackbarProvider />
 
-<MudLayout>
-    <MudAppBar Elevation="1">
-        <MudIconButton Icon="@Icons.Material.Filled.Menu"
-                       Color="Color.Inherit"
-                       Edge="Edge.Start"
-                       OnClick="ToggleDrawer" />
-        <MudText Typo="Typo.h6" Class="ml-2">FoodHub · Vanilla</MudText>
-        <MudSpacer />
-        <MudBadge Content="@Cart.TotalItems"
-                  Color="Color.Primary"
-                  Overlap="true"
-                  Visible="@(Cart.TotalItems > 0)">
-            <MudIconButton Icon="@Icons.Material.Filled.ShoppingCart"
-                           Color="Color.Inherit"
-                           OnClick="@(() => Navigation.NavigateTo("cart"))" />
-        </MudBadge>
-    </MudAppBar>
+<div class="mobile-shell">
+    <div class="mobile-header">
+        <MudAppBar Fixed="false">
+            <MudText Typo="Typo.h6">FoodHub · Vanilla</MudText>
+            <MudSpacer />
+            <MudBadge Content="@Cart.TotalItems" Overlap="true" Visible="@(Cart.TotalItems > 0)">
+                <MudIconButton Icon="@Icons.Material.Filled.ShoppingCart"
+                               Color="Color.Inherit"
+                               Href="cart" />
+            </MudBadge>
+        </MudAppBar>
+    </div>
 
-    <MudDrawer @bind-Open="_drawerOpen" Elevation="1" Variant="@DrawerVariant.Responsive">
-        <MudNavMenu>
-            <MudNavLink Href="./" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Home">Home</MudNavLink>
-            <MudNavLink Href="food" Icon="@Icons.Material.Filled.Restaurant">Food</MudNavLink>
-            <MudNavLink Href="orders" Icon="@Icons.Material.Filled.ReceiptLong">Orders</MudNavLink>
-            <MudNavLink Href="cart" Icon="@Icons.Material.Filled.ShoppingCart">Cart</MudNavLink>
-            <MudNavLink Href="profile" Icon="@Icons.Material.Filled.Person">Profile</MudNavLink>
-        </MudNavMenu>
-    </MudDrawer>
+    <main class="mobile-content">
+        @Body
+    </main>
 
-    <MudMainContent>
-        <MudContainer MaxWidth="MaxWidth.Medium" Class="pa-4">
-            @Body
-        </MudContainer>
-    </MudMainContent>
-</MudLayout>
+    <MudNavigationBar Class="mobile-bottom-nav" Dense="true">
+        <MudNavigationBarItem Href="./" Icon="@Icons.Material.Filled.Home" Text="Home" />
+        <MudNavigationBarItem Href="food" Icon="@Icons.Material.Filled.Restaurant" Text="Food" />
+        <MudNavigationBarItem Href="orders" Icon="@Icons.Material.Filled.ReceiptLong" Text="Orders" />
+        <MudNavigationBarItem Href="cart" Icon="@Icons.Material.Filled.ShoppingCart" Text="Cart" />
+        <MudNavigationBarItem Href="profile" Icon="@Icons.Material.Filled.Person" Text="Profile" />
+    </MudNavigationBar>
+</div>
 
 @code {
-    private bool _drawerOpen = true;
-
-    private void ToggleDrawer() => _drawerOpen = !_drawerOpen;
-
     protected override void OnInitialized() => Cart.Changed += HandleCartChanged;
 
     private void HandleCartChanged() => InvokeAsync(StateHasChanged);

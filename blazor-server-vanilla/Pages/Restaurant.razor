@@ -36,7 +36,7 @@ else
     @if (!string.IsNullOrWhiteSpace(_restaurant.ImageUrl))
     {
         <img src="@_restaurant.ImageUrl" alt="@_restaurant.Name"
-             style="width:100%;max-height:240px;object-fit:cover;border-radius:12px;" />
+             style="width:100%;max-height:240px;object-fit:cover;" />
     }
 
     <MudText Typo="Typo.h4" Class="mt-3">@_restaurant.Name</MudText>
@@ -83,7 +83,7 @@ else
                     @if (!string.IsNullOrWhiteSpace(item.ImageUrl))
                     {
                         <img src="@item.ImageUrl" alt="@item.Name"
-                             style="width:64px;height:64px;object-fit:cover;border-radius:8px;" />
+                             style="width:64px;height:64px;object-fit:cover;" />
                     }
                     else
                     {

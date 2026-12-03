@@ -1,0 +1,32 @@
+html,
+body {
+    margin: 0;
+    padding: 0;
+}
+
+.mobile-shell {
+    width: 100%;
+    max-width: 480px;
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.mobile-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.mobile-content {
+    flex: 1;
+    padding: 1rem 1rem 6rem;
+}
+
+.mobile-bottom-nav {
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+}
