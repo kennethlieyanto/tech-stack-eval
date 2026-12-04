@@ -1,4 +1,4 @@
-# FoodHub — one API, five clients
+# FoodHub — one API, six clients
 
 A super-app-style restaurant demo built on a single ASP.NET Core API. The home
 screen looks like Gojek/Grab (service grid, promo, nearby restaurants), but only
@@ -6,9 +6,10 @@ the **Food** service is wired up. Every other service is a dummy tile that shows
 “coming soon” and never changes route.
 
 The three **Blazor clients are mobile-only**. On a phone they fill the viewport;
-on desktop they render as a centered 430 px phone frame. The **Avalonia app is
-desktop-first** — resizable window, sidebar navigation and responsive content
-grids, following normal Avalonia desktop patterns.
+on desktop they render as a centered 430 px phone frame. **Flutter is also
+mobile-only**. The **Avalonia app is desktop-first** — resizable window, sidebar
+navigation and responsive content grids, following normal Avalonia desktop
+patterns.
 
 ## Clients
 
@@ -20,13 +21,14 @@ grids, following normal Avalonia desktop patterns.
 | Blazor Auto | `BlazorAuto/BlazorAuto` | http://localhost:5147 | Server prerender → WASM |
 | Avalonia Desktop | `Avalonia/Avalonia.Desktop` | native window | Desktop-first, resizable |
 | Avalonia Browser | `Avalonia/Avalonia.Browser` | http://localhost:5235 | WebAssembly, desktop layout |
+| Flutter | `flutter/` | http://localhost:8080 | Flutter Web + Android APK |
 | API | `Demo.Api` | http://localhost:5231 | ASP.NET Core minimal API |
 
 The three custom-styled Blazor hosts share one Razor UI library, so the same
 screens run on three different hosting models. `blazor-server-vanilla` mirrors
 the same FoodHub flows with stock MudBlazor components, a mobile-only shell,
-and layout-only CSS. Avalonia has a native XAML twin of the same app with its
-own desktop shell instead of the Blazor phone frame.
+and layout-only CSS. Avalonia has a native XAML twin with its own desktop shell,
+and `flutter/` is a Flutter Web/Android port with the same mobile-only shell.
 
 ## Run it
 
@@ -44,6 +46,20 @@ make wasm
 make auto
 make avalonia-desktop
 make avalonia-browser
+
+# Flutter web preview, headless mode, no Chrome required (http://localhost:8080)
+make flutter-run
+
+# Flutter web with hot reload, headless mode (waits for debug service)
+make flutter-run-hot
+
+# Flutter web with graphical Chrome, only on a desktop machine
+make flutter-run-chrome
+
+# Flutter release builds
+make flutter-check
+make flutter-web
+make flutter-apk
 ```
 
 If you already have MariaDB running and migrated, `make api` is enough.
@@ -74,13 +90,14 @@ routes/pages: selecting one shows a snackbar or Avalonia toast only.
 
 ```text
 Demo.Api / Demo.Data / Demo.Seeder   single restaurant + order API
-Shared/Demo.ApiClient                DTOs and typed HttpClient used by all four clients
+Shared/Demo.ApiClient                DTOs and typed HttpClient used by all clients
 Shared/Demo.App.Shared               shared MudBlazor mobile UI for the Blazor hosts
 BlazorServer                         Blazor Server host
 blazor-server-vanilla                Mobile-only Blazor Server host with vanilla MudBlazor and layout-only CSS
 BlazorWasmPWA                        Blazor WASM host with PWA manifest/service worker
 BlazorAuto                           Blazor Auto host (server + client projects)
 Avalonia/Avalonia                    native Avalonia UI, view models and API client
+flutter                              Flutter web + Android client
 ```
 
 `Demo.Api` already exposes everything the UI needs; no API changes were required.
@@ -98,6 +115,7 @@ The demo is deployed on the internal Kubernetes cluster at
 | `/blazor-wasm/` | Blazor WASM PWA |
 | `/blazor-auto/` | Blazor Auto |
 | `/avalonia/` | Avalonia Browser |
+| `/flutter/` | Flutter Web |
 | `/api/` | `Demo.Api` |
 | `/docs/` | Scalar API reference |
 | `/docs/openapi/v1.json` | OpenAPI document |
@@ -113,3 +131,17 @@ deploy. Run the `Deploy mobile-eval` workflow to promote the latest successful
 `main` build into `kennethl-sp/kubernetes-gitops`; ArgoCD then syncs the preview
 environment. The workflow always targets `main`, regardless of the branch
 selected in the Actions UI.
+
+The Flutter APK is built on every CI run and uploaded as a workflow artifact.
+On `main`, CI also updates the rolling `flutter-latest` GitHub Release with a
+debug-signed `foodhub-flutter.apk`:
+
+<https://github.com/kennethlieyanto/tech-stack-eval/releases/download/flutter-latest/foodhub-flutter.apk>
+
+The preview landing page links to both `/flutter/` and that APK.
+
+The first Flutter image creates a new GHCR package. GHCR makes new packages
+private even in a public repo, so set
+`ghcr.io/kennethlieyanto/tech-stack-eval/flutter` to **Public** once in its
+package settings before running the `Deploy mobile-eval` workflow. Later
+versions inherit that visibility.

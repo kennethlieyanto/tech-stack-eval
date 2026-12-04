@@ -483,3 +483,6 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Flutter Android debug manifest (the .NET [Dd]ebug/ rule above hides it)
+!flutter/android/app/src/debug/

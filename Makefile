@@ -1,5 +1,6 @@
 .PHONY: setup db-up db-down db-logs db-migrate db-seed db-reset \
         api server vanilla wasm auto avalonia-desktop avalonia-browser \
+        flutter-run flutter-run-hot flutter-run-chrome flutter-web flutter-apk flutter-check \
         build build-web build-avalonia
 
 setup: db-up db-migrate db-seed
@@ -48,6 +49,28 @@ avalonia-desktop:
 
 avalonia-browser:
 	dotnet run --project Avalonia/Avalonia.Browser --launch-profile Avalonia.Browser
+
+# Quick headless preview. Release mode has no debug-service wait and no Chrome.
+flutter-run:
+	cd flutter && flutter run -d web-server --release --web-hostname 0.0.0.0 --web-port 8080 --dart-define=API_BASE_URL=http://localhost:5231/
+
+# Hot-reload debug server. This waits for the Dart debug service, so be patient
+# for the "is being served at" line before opening the URL.
+flutter-run-hot:
+	cd flutter && flutter run -d web-server --web-hostname 0.0.0.0 --web-port 8080 --dart-define=API_BASE_URL=http://localhost:5231/
+
+# Use this only on a machine with a graphical Chrome.
+flutter-run-chrome:
+	cd flutter && flutter run -d chrome --web-port 8080 --dart-define=API_BASE_URL=http://localhost:5231/
+
+flutter-web:
+	cd flutter && flutter build web --release --base-href /flutter/ --dart-define=API_BASE_URL=https://mobile-eval.suryapamenang.com/api/
+
+flutter-apk:
+	cd flutter && flutter build apk --release --dart-define=API_BASE_URL=https://mobile-eval.suryapamenang.com/api/
+
+flutter-check:
+	cd flutter && flutter analyze && flutter test
 
 build:
 	dotnet build Demo.slnx

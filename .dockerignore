@@ -10,3 +10,11 @@ Avalonia/Avalonia.Android
 Avalonia/Avalonia.iOS
 Avalonia/Avalonia.Desktop
 README.md
+
+# Flutter local artifacts
+flutter/.dart_tool
+flutter/build
+flutter/.flutter-plugins-dependencies
+flutter/android/.gradle
+flutter/android/local.properties
+flutter/**/*.iml

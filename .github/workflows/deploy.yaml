@@ -97,7 +97,7 @@ jobs:
           SHORT: ${{ steps.target.outputs.short }}
         run: |
           set -euo pipefail
-          for name in api blazor-server blazor-server-vanilla blazor-auto blazor-wasm avalonia-browser; do
+          for name in api blazor-server blazor-server-vanilla blazor-auto blazor-wasm avalonia-browser flutter; do
             image="${IMAGE_PREFIX}/${name}:sha-${SHORT}"
             if ! docker manifest inspect "$image" >/dev/null 2>&1; then
               echo "::error::Missing image ${image}"
@@ -135,7 +135,7 @@ jobs:
               "s|^([[:space:]]*image: ghcr.io/[^:]+/api:).*|\1sha-${short}|" \
               workloads/mobile-eval/api/deployment.yaml
 
-            for app in blazor-server blazor-server-vanilla blazor-auto blazor-wasm avalonia-browser; do
+            for app in blazor-server blazor-server-vanilla blazor-auto blazor-wasm avalonia-browser flutter; do
               sed -i -E \
                 "s|^([[:space:]]*image: ghcr.io/[^:]+/${app}:).*|\1sha-${short}|" \
                 "workloads/mobile-eval/${app}/deployment.yaml"
@@ -194,5 +194,7 @@ jobs:
             echo "| Blazor WASM PWA | https://${HOST}/blazor-wasm/ |"
             echo "| Blazor Auto | https://${HOST}/blazor-auto/ |"
             echo "| Avalonia Browser | https://${HOST}/avalonia/ |"
+            echo "| Flutter | https://${HOST}/flutter/ |"
+            echo "| Flutter APK | https://github.com/${GITHUB_REPOSITORY}/releases/download/flutter-latest/foodhub-flutter.apk |"
             echo "| API | https://${HOST}/api/ |"
           } >> "$GITHUB_STEP_SUMMARY"
